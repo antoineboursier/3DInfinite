@@ -17,8 +17,10 @@ contextBridge.exposeInMainWorld('desktop', {
   /* page d'accueil : projets récents, site, mise à jour */
   recent: () => ipcRenderer.invoke('recent:list'),                // -> [{path,name,dir,time}]
   openRecent: (p) => ipcRenderer.invoke('recent:open', p),        // -> {path,name,data}|null
+  peekRecent: (p) => ipcRenderer.invoke('recent:peek', p),        // -> Uint8Array|null (lecture seule pour l'aperçu)
   forgetRecent: (p) => ipcRenderer.invoke('recent:forget', p),
   openSite: () => ipcRenderer.send('link:site'),
+  openVersions: (v) => ipcRenderer.send('link:versions', v),     // ouvre la page Versions du site sur la version v
   getUpdate: () => ipcRenderer.invoke('update:get'),              // -> {version,current,url,notes,native,state,percent,error}|null
   downloadUpdate: () => ipcRenderer.send('update:download'),     // Windows : télécharge la mise à jour sur place ; ailleurs : ouvre la page
   installUpdate: () => ipcRenderer.send('update:install'),       // redémarre l'appli et installe (quand state === 'ready')

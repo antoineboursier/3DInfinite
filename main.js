@@ -175,8 +175,14 @@ ipcMain.handle('recent:open', async (_e, p) => {
     return { path: p, name: path.basename(p), data: new Uint8Array(data) };
   } catch (e) { return null; }
 });
+ipcMain.handle('recent:peek', async (_e, p) => {
+  if (!(await readRecent()).some((r) => r.path === p)) return null;
+  try { return new Uint8Array(await fs.readFile(p)); } catch (e) { return null; }
+});
 ipcMain.handle('recent:forget', async (_e, p) => { await writeRecent((await readRecent()).filter((r) => r.path !== p)); return true; });
 ipcMain.on('link:site', () => { shell.openExternal(cfg.site); });
+/* page « Versions » du site (générée depuis CHANGELOG.md), ouverte sur la section de la version demandée */
+ipcMain.on('link:versions', (_e, v) => { shell.openExternal(cfg.site + 'versions/' + (/^\d+\.\d+\.\d+$/.test(v) ? '#v' + v.replace(/\./g, '-') : '')); });
 ipcMain.on('doc:state', (_e, st) => {
   dirty = !!st.dirty;
   if (win && isMac) { win.setDocumentEdited(dirty); win.setRepresentedFilename(st.path || ''); }

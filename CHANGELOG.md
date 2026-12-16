@@ -2,6 +2,23 @@
 
 Chaque version officielle a sa section `## X.Y.Z`. Ce texte devient la note de la release GitHub
 et s'affiche dans la fenêtre « Mise à jour disponible » de l'appli. Reste court : une liste de ce qui change pour l'utilisateur.
+La page « Versions » du site (`site/versions/`) est générée depuis ce fichier : après chaque nouvelle version, lancer `npm run versions` et commiter le résultat.
+
+## 1.8.0
+
+- Textures sur le dessus d'une pièce : pyramides, facettes ou grain, en relief ou en creux, avec pas, hauteur, marge et orientation réglables (45° pour des losanges)
+- Motifs sur les bords : cannelures, joncs ou rainures le long des flancs, avec pas, profondeur et marges haute et basse
+- Modes de fusion Union, Soustraire et Intersection, modifiables après coup sans déplacer la pièce
+- Socle séparé sous un dessin, contour réglable et dessus plus étroit ou plus large que le bas
+- Arrondis par angle : le cadenas délie les quatre coins d'un rectangle, chacun reçoit son rayon
+- Visserie en taille libre (Ø tige, Ø tête, hauteur de tête) et jeu réglable autour de la pièce
+- Notes : des pastilles de texte attachées à un objet ou libres sur le plateau
+- Enregistrement automatique, avec « Enregistré il y a X min » dans la barre
+- Nouvel accueil : aperçu 3D de chaque projet récent, glisser-déposer d'un fichier .3di, .stl ou .svg
+- Champs de saisie qui calculent (« 2,9+0,5 », « (10+4)/2 »)
+- Alignement à la Tinkercad : emprise de la sélection en pointillés et points d'alignement sur le plateau ; anneau gradué au survol des flèches de rotation
+- Beaucoup plus fluide sur les gros projets : le calcul des trous ne gèle plus l'interface (environ 3 s avant, moins de 70 ms maintenant) et l'ouverture d'un projet est bien plus rapide
+- Les nouveautés de chaque version sont lisibles sur la page Versions du site, accessible depuis le badge de version de l'accueil
 
 ## 1.7.0
 

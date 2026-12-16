@@ -1,11 +1,13 @@
 # 3DInfinite
 
-> 3DInfinite (3DI) est un logiciel gratuit de modélisation 3D par assemblage de formes, orienté impression 3D. Il fonctionne sous Windows et macOS, hors ligne et sans compte. Ce n'est pas une CAO paramétrique.
+> 3DInfinite (3DI) est un logiciel gratuit de modélisation 3D par assemblage de formes, orienté impression 3D, facile à prendre en main dès le collège (cours de technologie). Il fonctionne sous Windows et macOS, hors ligne et sans compte. Ce n'est pas une CAO paramétrique.
 
 ## Faits
 
 - Usage : dessiner des pièces à imprimer (boîtiers, supports, adaptateurs, cadres, pièces de rechange), en millimètres réels sur le plateau de l'imprimante
-- Principe : formes pleines et formes vides, groupes, fusion (union des pleins moins les vides)
+- Points forts : mode symétrie x2, x4, x8 ; logements de piles et d'aimants ; moulures ; arrondis (haut, bas, côté, chanfrein, un rayon par angle) ; textures du dessus (pyramides, facettes, grain) ; motifs des bords (cannelures, joncs, rainures)
+- Public : élèves de collège et de lycée, enseignants de technologie, makers ; gratuit, sans compte, aucune donnée envoyée
+- Principe : formes pleines et formes vides, groupes, fusion (union, soustraction ou intersection ; les vides retirent toujours leur matière)
 - Formes : boîte, cylindre, sphère, cône, pyramide, rampe, anneau, dôme, triangle, toit arrondi, polygone, étoile, bulle, engrenage, MetaFillet, texte, moulures
 - Réglages : rayon des angles, arêtes haute et basse arrondies ou chanfreinées, parois creuses, répétition, symétrie, alignement
 - Bibliothèques : trous de vis, écrous et inserts M2 à M8 ; logements de piles (AA, AAA, C, D, 18650, 21700, CR123A, CR2032, CR2025, CR2016, LR44, 9V) ; aimants (Ø3 à Ø20, blocs)
@@ -18,5 +20,6 @@
 ## Liens
 
 - [Site](https://3dinfinite.vercel.app/)
-- [Téléchargement et notes de version](https://github.com/antoineboursier/3DInfinite/releases)
+- [Notes de version](https://3dinfinite.vercel.app/versions/)
+- [Téléchargement](https://github.com/antoineboursier/3DInfinite/releases)
 - [Code source](https://github.com/antoineboursier/3DInfinite)
