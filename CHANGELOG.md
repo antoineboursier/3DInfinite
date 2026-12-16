@@ -4,6 +4,12 @@ Chaque version officielle a sa section `## X.Y.Z`. Ce texte devient la note de l
 et s'affiche dans la fenêtre « Mise à jour disponible » de l'appli. Reste court : une liste de ce qui change pour l'utilisateur.
 La page « Versions » du site (`site/versions/`) est générée depuis ce fichier : après chaque nouvelle version, lancer `npm run versions` et commiter le résultat.
 
+## 1.8.1
+
+- Texture du dessus retirée (le résultat n'était pas à la hauteur) ; les motifs des bords (cannelures, joncs, rainures) restent
+- Mise à jour : l'appli vérifie aussi s'il existe une nouvelle version toutes les quelques heures, sans attendre le prochain lancement
+- Boîtes empilables : un dessus plus étroit que le bas, des parois creuses d'épaisseur constante et des arrondis permettent d'emboîter les pièces
+
 ## 1.8.0
 
 - Textures sur le dessus d'une pièce : pyramides, facettes ou grain, en relief ou en creux, avec pas, hauteur, marge et orientation réglables (45° pour des losanges)

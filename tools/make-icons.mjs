@@ -1,4 +1,4 @@
-// Génère build/icon.png (1024) à partir de build/icon.svg — lancé avant chaque fabrication des installeurs
+// Génère build/icon.png (1024) à partir de build/icon.svg : lancé avant chaque fabrication des installeurs
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'node:fs';
 const svg = readFileSync(new URL('../build/icon.svg', import.meta.url));

@@ -540,18 +540,6 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
             <label class="chk" id="l-fond"><input type="checkbox" id="hm-fond"><span data-t="Fond"></span></label>
             <div class="sl" id="row-ol"><span data-t="Contour"></span><input type="range" id="s-ol" min="0" max="10" step=".1"><input id="f-ol" inputmode="decimal" data-tt="Contour : grossit l'objet tout autour de son bord (en mm). Négatif : l'amincit, sauf s'il est creusé."></div>
             <div class="acts" id="ol-add"><button class="btn sm" id="b-contour" data-t="Socle séparé" data-tt="Crée sous l'objet une seconde pièce : sa silhouette pleine, agrandie, groupée avec lui (porte-clés, badge)"></button></div>
-            <div class="isep"></div>
-            <div class="row two">
-              <label class="fld"><span data-t="Texture du dessus"></span><select id="x-kind"><option value="" data-t="Aucune"></option><option value="pyr" data-t="Pyramides"></option><option value="facet" data-t="Facettes"></option><option value="grain" data-t="Grain"></option></select></label>
-              <label class="fld" id="x-moderow"><span data-t="Effet"></span><select id="x-mode"><option value="relief" data-t="Relief"></option><option value="creux" data-t="Creux"></option></select></label>
-            </div>
-            <div class="row two" id="x-params">
-              <label class="fld"><span id="x-pl" data-t="Pas"></span><input id="x-p" inputmode="decimal" data-tt="Taille d'un élément du motif"></label>
-              <label class="fld"><span data-t="Hauteur"></span><input id="x-h" inputmode="decimal" data-tt="Hauteur des pointes (ou profondeur en creux)"></label>
-              <label class="fld"><span data-t="Marge"></span><input id="x-m" inputmode="decimal" data-tt="Bordure lisse laissée autour de la texture"></label>
-              <label class="fld"><span data-t="Orientation"></span><input id="x-a" inputmode="decimal" data-tt="Rotation du motif en degrés (45 = losanges)"></label>
-            </div>
-            <div class="acts" id="x-rnd"><button class="btn sm" id="x-seed" data-t="Nouveau tirage" data-tt="Tirer un autre motif au hasard"></button></div>
             <div id="y-box">
               <div class="isep"></div>
               <div class="row two">
@@ -834,10 +822,7 @@ const PROF0={fill:'NonZero',sx:1,sy:1,h:20,r:0,rt:0,rb:0,style:'round',outline:0
 SHAPES.box.prof={...PROF0, src:[[[-10,-10],[10,-10],[10,10],[-10,10]]]};
 SHAPES.cyl.prof={...PROF0, src:[Array.from({length:160},(_,i)=>[10*Math.cos(i/160*2*Math.PI),10*Math.sin(i/160*2*Math.PI)])]};
 function profBase(prof){ const man=G.profileSolid(prof); if(!man) return null; const r=baseFrom(man); man.delete();
-  /* couche texturée sous le sommet : l'affichage y garde les arêtes vives, même très peu marquées (texc = angle de lissage),
-     sauf le grain, dont les picots à 6 pans sont lissés plus largement pour paraître ronds */
-  const th=G.texHeight(prof.tex,Math.max(.05,prof.h)), kd=prof.tex&&G.TEXKINDS[prof.tex.k];
-  if(th>0){ r.base.tex=th; if(kd&&kd.smooth) r.base.texc=65; } return r.base; }
+  return r.base; }
 /* recalcule le maillage d'un profil ; l'objet garde son centre et sa hauteur de pose */
 function applyProf(o, prof){
   let base; try{ base=profBase(prof); }catch(e){ console.error(e); base=null; }
@@ -2889,7 +2874,7 @@ const EN={
   "Crée sous l'objet une seconde pièce : sa silhouette pleine, agrandie, groupée avec lui (porte-clés, badge)":'Adds a second part under the object: its solid silhouette, enlarged, grouped with it (keychain, badge)',
   "Objet creusé : le contour ne peut pas rentrer vers l'intérieur.":'Hollowed object: the outline cannot go inwards.',
   "Le socle n'a pas pu être calculé sur cet objet.":'The base could not be computed for this object.',
-  'Socle ajouté sous le dessin : règle son contour, sa hauteur et sa couleur.':'Base added under the drawing: set its outline, height and colour.','Texture du dessus':'Top texture','Aucune':'None','Pyramides':'Pyramids','Effet':'Effect','Relief':'Raised','Creux':'Sunken','Pas':'Pitch','Marge':'Margin','Orientation':'Orientation','Rotation du motif en degrés (45 = losanges)':'Pattern rotation in degrees (45 = diamonds)',"Taille d'un élément du motif":'Size of one pattern element','Facettes':'Facets','Grain':'Grain','Nouveau tirage':'New draw','Tirer un autre motif au hasard':'Draw another random pattern','Hauteur des pointes (ou profondeur en creux)':'Height of the peaks (or depth when sunken)','Bordure lisse laissée autour de la texture':'Smooth border left around the texture',
+  'Socle ajouté sous le dessin : règle son contour, sa hauteur et sa couleur.':'Base added under the drawing: set its outline, height and colour.','Aucune':'None','Pas':'Pitch','Marge':'Margin','Orientation':'Orientation','Rotation du motif en degrés (45 = losanges)':'Pattern rotation in degrees (45 = diamonds)',"Taille d'un élément du motif":'Size of one pattern element','Facettes':'Facets','Grain':'Grain','Nouveau tirage':'New draw','Tirer un autre motif au hasard':'Draw another random pattern','Hauteur des pointes (ou profondeur en creux)':'Height of the peaks (or depth when sunken)','Bordure lisse laissée autour de la texture':'Smooth border left around the texture',
   'Motif des bords':'Side pattern','Aucun':'None','Cannelures':'Flutes','Joncs':'Reeds','Rainures':'Grooves','Profondeur':'Depth','Marge bas':'Bottom margin','Marge haut':'Top margin',
   "Distance d'un motif au suivant, le long du bord":'Distance from one element to the next, along the edge','Profondeur du motif dans le flanc (reste moins épais que la paroi)':'Depth of the pattern into the side (kept thinner than the wall)',
   "Bande lisse laissée en bas du flanc (en plus de l'arrondi du bas)":'Smooth band left at the bottom of the side (on top of the bottom rounding)',"Bande lisse laissée en haut du flanc (en plus de l'arrondi du haut)":'Smooth band left at the top of the side (on top of the top rounding)','Creuser : 0 % = plein. En mm : épaisseur des parois.':'Hollow: 0% = solid. In mm: wall thickness.','Régler les arrondis en pourcentage ou en valeur réelle':'Set rounding as a percentage or a real value',
@@ -3202,7 +3187,7 @@ function updateInspector(){
       $('row-ol').hidden=$('ol-add').hidden=!!pf.gen;
       $('row-tw').hidden=isGrid; if(document.activeElement!==$('f-tw')) $('f-tw').value=fmt(topWidth(o));
       if(document.activeElement!==$('s-ol')) $('s-ol').value=Math.max(0,pf.ct||0); $('f-ol').value=fmt(pf.ct||0);
-      texUI(pf); sideUI(pf);
+      sideUI(pf);
     }
     $('f-w').value=fmt(o.size[0]); $('f-d').value=fmt(o.size[1]); $('f-h').value=fmt(o.size[2]); $('dims-unit').textContent=S.unit;
     $('f-x').value=fmt(o.pos[0]); $('f-y').value=fmt(o.pos[1]); $('f-z').value=fmt(b.min[2]);
@@ -3346,33 +3331,6 @@ $('b-contour').onclick=addContour;
   sl.addEventListener('input',liveSl); sl.addEventListener('change',()=>{ liveSl.cancel(); fromSl(true); });
   nf.addEventListener('change',()=>{ const o=selected()[0], v=o?readParam('rr',o,nf.value):null; if(v===null){ updateInspector(); return; } apply(v,true); });
 }
-/* texture du dessus (prof.tex) : pas, hauteur et marge en millimètres réels */
-function texUI(pf){
-  const t=pf.tex, on=!!(t&&t.k);
-  $('x-kind').value=on?t.k:''; $('x-moderow').hidden=$('x-params').hidden=!on; $('x-rnd').hidden=!(on&&G.TEXKINDS[t.k]&&G.TEXKINDS[t.k].rnd);
-  if(!on) return;
-  $('x-mode').value=t.mode||'relief';
-  for(const k of ['p','h','m']){ const f=$('x-'+k); if(document.activeElement!==f) f.value=fmt(t[k]||0); }
-  if(document.activeElement!==$('x-a')) $('x-a').value=fmtDeg(t.a||0);
-  $('x-pl').textContent=T(G.TEXKINDS[t.k]&&G.TEXKINDS[t.k].cell?'Taille':'Pas');   /* grain : diamètre d'un picot */
-}
-function setTex(o,tex){
-  const ok=applyProf(o,{...o.prof,tex});
-  if(!ok) toast('Ce réglage ne laisse plus de matière.');
-}
-/* changer de motif reprend le pas et la hauteur conseillés pour ce motif ; l'effet, la marge et l'orientation restent */
-$('x-kind').onchange=e=>editOne(o=>{ if(!o.prof) return; const k=e.target.value, kd=G.TEXKINDS[k], old=o.prof.tex||{};
-  setTex(o,k?{mode:'relief',m:0,a:0,s:1,...old,k,p:kd.p,h:kd.h}:null); });
-$('x-seed').onclick=()=>editOne(o=>{ if(o.prof&&o.prof.tex) setTex(o,{...o.prof.tex,s:1+Math.floor(Math.random()*1e6)}); });
-$('x-a').addEventListener('change',e=>{
-  const o=selected()[0], v=num(e.target.value); if(!o||!o.prof||!o.prof.tex||v===null){ updateInspector(); return; }
-  editOne(q=>setTex(q,{...q.prof.tex,a:((v%90)+90)%90}));
-});
-$('x-mode').onchange=e=>editOne(o=>{ if(o.prof&&o.prof.tex) setTex(o,{...o.prof.tex,mode:e.target.value}); });
-for(const [k,mn,mx] of [['p',.8,100],['h',.1,50],['m',0,100]]) $('x-'+k).addEventListener('change',e=>{
-  const o=selected()[0], v=num(e.target.value); if(!o||!o.prof||!o.prof.tex||v===null){ updateInspector(); return; }
-  editOne(q=>setTex(q,{...q.prof.tex,[k]:Math.max(mn,Math.min(mx,v*U()))}));
-});
 /* motif des bords (prof.side) : pas, profondeur et marges en millimètres réels ; pas sur une grille (ses bords sont des barres) */
 function sideUI(pf){
   const t=pf.side, on=!!(t&&t.k);

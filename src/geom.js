@@ -168,126 +168,6 @@ function makeGeom(wasm){
     return u;
   }
 
-  /* Texture de surface. Dalle fermée couvrant [x0,x0+nx*p] x [y0,y0+ny*p] : dessous plat à z=-under, dessus en pyramides
-     à 4 faces (base carrée de côté p à z=0, pointe à z=hgt). Sommets partagés, faces orientées vers l'extérieur. */
-  function pyramidSlab(x0, y0, nx, ny, p, hgt, under){
-    const V=[], T=[], C=(i,j)=>i*(ny+1)+j;
-    for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++) V.push(x0+i*p, y0+j*p, 0);
-    const c0=V.length/3;
-    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) V.push(x0+(i+.5)*p, y0+(j+.5)*p, hgt);
-    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){
-      const a=C(i,j), b=C(i+1,j), c=C(i+1,j+1), d=C(i,j+1), t=c0+i*ny+j;
-      T.push(a,b,t, b,c,t, c,d,t, d,a,t);
-    }
-    return closeSlab(V, T, C, x0, y0, nx, ny, p, under);
-  }
-  /* ferme une dalle dont le dessus est une grille (nx+1) x (ny+1) de sommets C(i,j), le bord restant à z=0 et non décalé :
-     dessous plat à z=-under, flancs en éventail depuis un coin du dessous */
-  function closeSlab(V, T, C, x0, y0, nx, ny, p, under){
-    const b0=V.length/3, X1=x0+nx*p, Y1=y0+ny*p;
-    V.push(x0,y0,-under, X1,y0,-under, X1,Y1,-under, x0,Y1,-under);
-    T.push(b0,b0+2,b0+1, b0,b0+3,b0+2);
-    const side=(top,bA,bB)=>{ for(let k=0;k<top.length-1;k++) T.push(bA,top[k+1],top[k]); T.push(bA,bB,top[top.length-1]); };
-    const S=[],E=[],N=[],W=[];
-    for(let i=0;i<=nx;i++){ S.push(C(i,0)); N.push(C(nx-i,ny)); }
-    for(let j=0;j<=ny;j++){ E.push(C(nx,j)); W.push(C(0,ny-j)); }
-    side(S,b0,b0+1); side(E,b0+1,b0+2); side(N,b0+2,b0+3); side(W,b0+3,b0);
-    return new Manifold(new Mesh({numProp:3, vertProperties:new Float32Array(V), triVerts:new Uint32Array(T)}));
-  }
-  /* hasard reproductible : même graine, même tirage */
-  const hash=(i,j,k,seed)=>{ let h=Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791)^Math.imul(seed|0,2654435761);
-    h=Math.imul(h^(h>>>16),2246822507); h=Math.imul(h^(h>>>13),3266489909); h^=h>>>16; return (h>>>0)/4294967296; };
-  /* Facettes et grain : grille aux sommets décalés au hasard (jit = part du pas), hauteurs tirées entre 0 et hgt,
-     chaque case coupée par une diagonale tirée au sort. Le pourtour de la grille reste plat (il tombe hors de la pièce). */
-  function randomSlab(x0, y0, nx, ny, p, hgt, under, seed, jit){
-    const V=[], T=[], C=(i,j)=>i*(ny+1)+j;
-    for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++){
-      const edge=i===0||j===0||i===nx||j===ny;
-      V.push(x0+i*p+(edge?0:(hash(i,j,1,seed)-.5)*2*jit*p), y0+j*p+(edge?0:(hash(i,j,2,seed)-.5)*2*jit*p), edge?0:hash(i,j,3,seed)*hgt);
-    }
-    const area=(a,b,c)=>(V[b*3]-V[a*3])*(V[c*3+1]-V[a*3+1])-(V[b*3+1]-V[a*3+1])*(V[c*3]-V[a*3]);
-    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){
-      const a=C(i,j), b=C(i+1,j), c=C(i+1,j+1), d=C(i,j+1);
-      const okAC=area(a,b,c)>1e-9&&area(a,c,d)>1e-9, okBD=area(a,b,d)>1e-9&&area(b,c,d)>1e-9;
-      if(okAC&&(!okBD||hash(i,j,4,seed)<.5)) T.push(a,b,c, a,c,d); else T.push(a,b,d, b,c,d);
-    }
-    return closeSlab(V, T, C, x0, y0, nx, ny, p, under);
-  }
-  /* Grain : picots arrondis séparés, un par case (case = cell), placés et dimensionnés au hasard sans jamais se toucher.
-     d = diamètre le plus grand. Chaque picot est un petit solide fermé à 6 pans (assez pour une buse de 0,4 ; l'affichage le lisse) :
-     fond à z=-under, flanc jusqu'à un anneau à 60 % de la hauteur, puis pointe. inside(x,y) écarte les picots qui déborderaient. */
-  const GSEG=6;
-  function grainSlab(x0, y0, nx, ny, cell, d, hgt, under, seed, inside){
-    const V=[], T=[];
-    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){
-      const r=d/2*(.75+.25*hash(i,j,1,seed)), room=Math.max(0,cell/2-r-.05*d);
-      const cx=x0+(i+.5)*cell+(hash(i,j,2,seed)-.5)*2*room, cy=y0+(j+.5)*cell+(hash(i,j,3,seed)-.5)*2*room;
-      if(!inside(cx,cy)) continue;
-      const a0=hash(i,j,4,seed)*Math.PI, o=V.length/3;
-      const ring=(rho,z)=>{ for(let k=0;k<GSEG;k++){ const a=a0+2*Math.PI*k/GSEG; V.push(cx+rho*Math.cos(a), cy+rho*Math.sin(a), z); } };
-      ring(r,-under); ring(r*.7,hgt*.6); V.push(cx,cy,hgt);
-      const B=o, R=o+GSEG, A=o+2*GSEG;
-      for(let k=1;k<GSEG-1;k++) T.push(B,B+k+1,B+k);
-      for(let k=0;k<GSEG;k++){ const n=(k+1)%GSEG; T.push(B+k,B+n,R+n, B+k,R+n,R+k, R+k,R+n,A); }
-    }
-    if(!T.length) return null;
-    return new Manifold(new Mesh({numProp:3, vertProperties:new Float32Array(V), triVerts:new Uint32Array(T)}));
-  }
-  /* point dans une section (pair-impair sur tous ses contours) */
-  function insideFn(polys){
-    return (x,y)=>{ let c=false; for(const q of polys) for(let i=0,n=q.length,j=n-1;i<n;j=i++){ const a=q[i], b=q[j];
-      if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
-  }
-  /* motifs : pas (taille) et hauteur proposés quand on choisit le motif ; pmin = taille la plus fine que la buse peut tracer.
-     grain : 1 mm de diamètre (au moins 2 x buse de 0,4) et 0,4 mm de haut (2 couches de 0,2) */
-  const TEXKINDS={pyr:{p:5,h:1.2,pmin:1}, facet:{p:8,h:1.5,pmin:1,jit:.38,rnd:1}, grain:{p:1,h:.4,pmin:.8,cell:1.6,rnd:1,smooth:1}};
-  const MAXCELLS=40000, MAXGRAINS=6000;
-  /* hauteur réellement appliquée (en creux, on garde un fond d'au moins 0,4 mm) */
-  const texHeight=(tex,H)=>!tex||!tex.k?0:Math.max(0,tex.mode==='creux'?Math.min(tex.h,H-.4):tex.h);
-  /* relief ajouté au-dessus du profil (0 en creux) : sert à retrouver l'épaisseur de la pièce à partir de sa hauteur totale */
-  const texRelief=(tex,H)=>tex&&tex.k&&tex.mode!=='creux'?texHeight(tex,H):0;
-  /* pose la texture sur le dessus de la pièce (base sur z=0, hauteur H, section cs) ; inset = marge + arrondi du haut */
-  function applyTexture(man, cs, H, tex, inset){
-    const th=texHeight(tex,H); if(th<.05) return man;
-    const creux=tex.mode==='creux';
-    /* en creux sans marge, la découpe déborde un peu du contour : des parois confondues laisseraient des éclats isolés */
-    const zone=inset>1e-6?cs.offset(-inset,'Round'):creux?cs.offset(.5,'Round'):cs;
-    if(zone.isEmpty()){ if(zone!==cs) zone.delete(); return man; }
-    /* orientation : on construit la grille dans le repère tourné du motif, puis on la ramène */
-    const ang=+tex.a||0, rz=Math.abs(ang)>1e-6?zone.rotate(-ang):zone;
-    const bb=rz.bounds(), x0=bb.min[0], y0=bb.min[1], x1=bb.max[0], y1=bb.max[1];
-    const kd=TEXKINDS[tex.k]||TEXKINDS.pyr, size=Math.max(kd.pmin,tex.p||kd.p);
-    /* grain : seuls les picots entiers, posés dans la zone rétrécie de leur rayon (pas de demi-picot au bord) */
-    let inside=null;
-    if(kd.cell){ const sh=rz.offset(-size/2,'Round'); inside=insideFn(sh.toPolygons()); sh.delete(); }
-    if(rz!==zone) rz.delete();
-    /* p = côté d'une case de la grille (pour le grain, une case accueille un picot et l'espace autour) */
-    let p=size*(kd.cell||1); const maxN=kd.cell?MAXGRAINS:MAXCELLS;
-    while(Math.ceil((x1-x0)/p)*Math.ceil((y1-y0)/p)>maxN) p*=1.25;
-    const nx=Math.max(1,Math.ceil((x1-x0)/p)), ny=Math.max(1,Math.ceil((y1-y0)/p));
-    /* grille centrée : le motif tombe de façon symétrique sur les bords */
-    const gx=(x0+x1)/2-nx*p/2, gy=(y0+y1)/2-ny*p/2, under=Math.min(.5,H*.5), seed=tex.s||1;
-    /* facettes : une case de plus tout autour, pour que le pourtour plat tombe hors de la pièce */
-    if(kd.cell){
-      /* les picots tombent déjà dans la zone : pas de découpe, on les pose directement */
-      if(zone!==cs) zone.delete();
-      let g=grainSlab(gx, gy, nx, ny, p, Math.min(size,p/kd.cell), th, under, seed, inside); if(!g) return man;
-      if(creux){ const m=g.mirror([0,0,1]); g.delete(); g=m; }
-      if(Math.abs(ang)>1e-6){ const m=g.rotate([0,0,ang]); g.delete(); g=m; }
-      const placed=g.translate([0,0,H]); g.delete();
-      const out=creux?man.subtract(placed):man.add(placed); placed.delete(); man.delete();
-      return out;
-    }
-    let slab=kd.jit ? randomSlab(gx-p, gy-p, nx+2, ny+2, p, th, under, seed, kd.jit) : pyramidSlab(gx, gy, nx, ny, p, th, under);
-    if(creux){ const m=slab.mirror([0,0,1]); slab.delete(); slab=m; }
-    if(Math.abs(ang)>1e-6){ const m=slab.rotate([0,0,ang]); slab.delete(); slab=m; }
-    const placed=slab.translate([0,0,H]); slab.delete();
-    const prism=Manifold.extrude(zone, H+th+2).translate([0,0,-1]);
-    const t=placed.intersect(prism); placed.delete(); prism.delete(); if(zone!==cs) zone.delete();
-    const out=creux?man.subtract(t):man.add(t); t.delete(); man.delete();
-    return out;
-  }
-
   /* Motif des bords : cannelures, joncs ou rainures creusés dans les flancs, le long des contours extérieurs.
      side = {k, p: pas, h: profondeur, mb: marge en bas, mt: marge en haut} (mm). Le motif reste dans la silhouette :
      la pièce garde sa taille, ce qui compte pour emboîter ou empiler. Les marges s'ajoutent aux arrondis haut et bas. */
@@ -356,8 +236,7 @@ function makeGeom(wasm){
     return out;
   }
 
-  /* p = {src, fill, sx, sy, h, r, rt, rb, style, outline, shell, tex, side} -> Manifold posé sur z=0 ; null si le profil est vide
-     tex = {k:'pyr'|'facet'|'grain', s: graine du tirage, mode:'relief'|'creux', p: pas, h: hauteur, m: marge au bord, a: orientation en degrés} */
+  /* p = {src, fill, sx, sy, h, r, rt, rb, style, outline, shell, side} -> Manifold posé sur z=0 ; null si le profil est vide
   /* section d'un profil, en millimètres réels (échelle et miroirs appliqués) ; ct = débord du contour */
   function sectionOf(p){
     const sx=(p.sx||1)*(p.mx?-1:1), sy=(p.sy||1)*(p.my?-1:1);
@@ -383,14 +262,14 @@ function makeGeom(wasm){
     const cs=sectionOf({...p, outline:0}), b=cs.bounds();
     const cx=(b.min[0]+b.max[0])/2, cy=(b.min[1]+b.max[1])/2, W=b.max[0]-b.min[0], D=b.max[1]-b.min[1];
     const ratio=s=>Math.max(.02,(s-2*d)/s);
-    /* t = hauteur relative ; plafonnée pour la pièce (une texture au-dessus du dessus suit le dessus), libre pour le creux qui dépasse */
+    /* t = hauteur relative ; plafonnée pour la pièce, libre pour le creux qui dépasse */
     const squeeze=(m,kx,ky,clamp)=>m.warp(v=>{ let t=v[2]/H; if(clamp) t=Math.min(1,Math.max(0,t));
       v[0]=cx+(v[0]-cx)*Math.max(.01,1-(1-kx)*t); v[1]=cy+(v[1]-cy)*Math.max(.01,1-(1-ky)*t); });
     let out=squeeze(man,ratio(W),ratio(D),true); if(out!==man) man.delete();
     if(wall>0 && !(cup && H<=wall+.05)){
       const inner=cs.offset(-wall,'Miter',4);
       if(!inner.isEmpty()){
-        const ib=inner.bounds(), z0=cup?wall:-1, z1=H+texRelief(p.tex,H)+1;
+        const ib=inner.bounds(), z0=cup?wall:-1, z1=H+1;
         const cut=Manifold.extrude(inner,z1-z0).translate([0,0,z0]), sq=squeeze(cut,ratio(ib.max[0]-ib.min[0]),ratio(ib.max[1]-ib.min[1]),false);
         const res=out.subtract(sq); if(sq!==cut) sq.delete(); cut.delete(); out.delete(); out=res;
       }
@@ -441,15 +320,14 @@ function makeGeom(wasm){
       if(!man) man=stairs(cs,H,rt,rb,p.style);
     }
     if(p.side&&p.side.k) man=applySide(man, cs, H, p.side, rt, rb, p.shell>0?p.shell:p.outline>0?p.outline:0);
-    if(p.tex&&p.tex.k) man=applyTexture(man, cs, H, p.tex, (p.tex.m||0)+rt);
-    /* coque : on creuse l'intérieur en gardant un fond de la même épaisseur (la découpe passe au-dessus d'une texture en relief) */
+    /* coque : on creuse l'intérieur en gardant un fond de la même épaisseur */
     if(!p._solid && p.shell>0 && H>p.shell+.05){
       const inner=cs.offset(-p.shell,'Miter',4);
-      if(!inner.isEmpty()){ const cut=Manifold.extrude(inner,H+texRelief(p.tex,H)+1).translate([0,0,p.shell]), res=man.subtract(cut); cut.delete(); man.delete(); man=res; }
+      if(!inner.isEmpty()){ const cut=Manifold.extrude(inner,H+1).translate([0,0,p.shell]), res=man.subtract(cut); cut.delete(); man.delete(); man=res; }
       inner.delete();
     }
     cs.delete();
     return man;
   }
-  return {roundContour, buildSection, sectionOf, silhouette, profileSolid, dedupe, cleanPolys, texHeight, TEXKINDS, SIDEKINDS};
+  return {roundContour, buildSection, sectionOf, silhouette, profileSolid, dedupe, cleanPolys, SIDEKINDS};
 }

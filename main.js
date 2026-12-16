@@ -1,4 +1,4 @@
-// 3DInfinite — processus principal Electron : fenêtre, menus, fichiers .3di, vérification de mise à jour.
+// 3DInfinite: processus principal Electron : fenêtre, menus, fichiers .3di, vérification de mise à jour.
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, net } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
@@ -68,7 +68,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
-  win.once('ready-to-show', () => { win.show(); setTimeout(() => checkForUpdates(false), 4000); });
+  win.once('ready-to-show', () => { win.show(); setTimeout(() => checkForUpdates(false), 4000); setInterval(() => checkForUpdates(false), 4 * 3600 * 1000); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
   win.on('close', (e) => {

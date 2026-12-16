@@ -5,7 +5,7 @@
 ## Faits
 
 - Usage : dessiner des pièces à imprimer (boîtiers, supports, adaptateurs, cadres, pièces de rechange), en millimètres réels sur le plateau de l'imprimante
-- Points forts : mode symétrie x2, x4, x8 ; logements de piles et d'aimants ; moulures ; arrondis (haut, bas, côté, chanfrein, un rayon par angle) ; textures du dessus (pyramides, facettes, grain) ; motifs des bords (cannelures, joncs, rainures)
+- Points forts : mode symétrie x2, x4, x8 ; logements de piles et d'aimants ; moulures ; arrondis (haut, bas, côté, chanfrein, un rayon par angle) ; boîtes empilables (dessus plus étroit, parois creuses) ; motifs des bords (cannelures, joncs, rainures)
 - Public : élèves de collège et de lycée, enseignants de technologie, makers ; gratuit, sans compte, aucune donnée envoyée
 - Principe : formes pleines et formes vides, groupes, fusion (union, soustraction ou intersection ; les vides retirent toujours leur matière)
 - Formes : boîte, cylindre, sphère, cône, pyramide, rampe, anneau, dôme, triangle, toit arrondi, polygone, étoile, bulle, engrenage, MetaFillet, texte, moulures

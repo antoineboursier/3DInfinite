@@ -1,4 +1,4 @@
-// Réglages de l'appli de bureau — à modifier ici uniquement.
+// Réglages de l'appli de bureau : à modifier ici uniquement.
 module.exports = {
   // Dépôt GitHub qui publie les installeurs (Releases)
   github: { owner: 'antoineboursier', repo: '3DInfinite' },
