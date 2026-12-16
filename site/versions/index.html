@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versions de 3DInfinite : historique des modifications</title>
+<meta name="description" content="Toutes les versions de 3DInfinite et ce qui a changé à chaque fois. Dernière version : 1.8.0.">
+<link rel="canonical" href="https://3dinfinite.vercel.app/versions/">
+<meta name="theme-color" content="#0c0a22">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/outfit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Outfit";font-weight:400;font-display:swap;src:url(/fonts/outfit-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:500;font-display:swap;src:url(/fonts/outfit-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:600;font-display:swap;src:url(/fonts/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:700;font-display:swap;src:url(/fonts/outfit-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#0c0a22;--panel:#211c4e;--panel-2:#2c2568;--line:rgba(168,158,255,.22);--fg:#f3f1ff;--muted:#b9b3e6;--accent:#a394ff;--warm:#ff8468;--warm-fg:#2a0f34;--select:#5ee6d8;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:radial-gradient(1000px 600px at 10% -10%,rgba(120,90,255,.34),transparent 70%),radial-gradient(800px 520px at 100% 30%,rgba(255,97,144,.12),transparent 70%),var(--bg);background-repeat:no-repeat;
+  color:var(--fg);font:400 17px/1.6 "Outfit",system-ui,-apple-system,"Segoe UI",sans-serif}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--select)}
+:focus-visible{outline:3px solid var(--select);outline-offset:3px;border-radius:6px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header.top{position:sticky;top:0;z-index:10;background:rgba(12,10,34,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+header.top img{height:40px;width:auto}
+nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+nav a{color:var(--fg);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.09)}
+nav a.cta{background:linear-gradient(135deg,#ffab5e,#ff6190);color:var(--warm-fg)}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:600}
+main{padding:56px 0 40px}
+.lead{color:var(--muted);margin:16px 0 36px;max-width:42rem}
+.ver{background:linear-gradient(160deg,rgba(44,37,104,.9),rgba(33,28,78,.9));border:1px solid var(--line);border-radius:22px;padding:24px 26px;margin-bottom:16px}
+.ver header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+.ver:target{border-color:var(--select);box-shadow:0 0 0 3px rgba(94,230,216,.18)}
+.tag{background:rgba(94,230,216,.14);color:var(--select);border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
+time{color:var(--muted);font-size:.95rem;margin-left:auto}
+.ver ul{margin:14px 0 0;padding-left:22px;color:var(--fg)}
+.ver li{margin:7px 0}
+.ver li::marker{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:640px){nav a:not(.cta){display:none}main{padding-top:36px}time{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="/" aria-label="3DInfinite, accueil"><img src="/img/logo.svg" alt="3DInfinite" width="330" height="80"></a>
+    <nav aria-label="Navigation principale">
+      <a href="/">Accueil</a>
+      <a class="cta" href="/#telecharger">Télécharger</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="contenu">
+  <h1>Versions de 3DInfinite</h1>
+  <p class="lead">Tout ce qui a changé, version après version. La plus récente est en haut. Vous utilisez 3DInfinite : le numéro de version s'affiche sur la page d'accueil du logiciel.</p>
+
+    <article class="ver" id="v1-8-0">
+      <header>
+        <h2>Version 1.8.0</h2>
+        <span class="tag">Dernière version</span>
+        <time datetime="2026-12-16">16 décembre 2026</time>
+      </header>
+      <ul>
+        <li>Textures sur le dessus d'une pièce : pyramides, facettes ou grain, en relief ou en creux, avec pas, hauteur, marge et orientation réglables (45° pour des losanges)</li>
+        <li>Motifs sur les bords : cannelures, joncs ou rainures le long des flancs, avec pas, profondeur et marges haute et basse</li>
+        <li>Modes de fusion Union, Soustraire et Intersection, modifiables après coup sans déplacer la pièce</li>
+        <li>Socle séparé sous un dessin, contour réglable et dessus plus étroit ou plus large que le bas</li>
+        <li>Arrondis par angle : le cadenas délie les quatre coins d'un rectangle, chacun reçoit son rayon</li>
+        <li>Visserie en taille libre (Ø tige, Ø tête, hauteur de tête) et jeu réglable autour de la pièce</li>
+        <li>Notes : des pastilles de texte attachées à un objet ou libres sur le plateau</li>
+        <li>Enregistrement automatique, avec « Enregistré il y a X min » dans la barre</li>
+        <li>Nouvel accueil : aperçu 3D de chaque projet récent, glisser-déposer d'un fichier .3di, .stl ou .svg</li>
+        <li>Champs de saisie qui calculent (« 2,9+0,5 », « (10+4)/2 »)</li>
+        <li>Alignement à la Tinkercad : emprise de la sélection en pointillés et points d'alignement sur le plateau ; anneau gradué au survol des flèches de rotation</li>
+        <li>Beaucoup plus fluide sur les gros projets : le calcul des trous ne gèle plus l'interface (environ 3 s avant, moins de 70 ms maintenant) et l'ouverture d'un projet est bien plus rapide</li>
+        <li>Les nouveautés de chaque version sont lisibles sur la page Versions du site, accessible depuis le badge de version de l'accueil</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-7-0">
+      <header>
+        <h2>Version 1.7.0</h2>
+        
+        <time datetime="2026-11-25">25 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Export 3MF et fusions multicolores nettoyés : les contours des dessins SVG sont simplifiés et allégés (environ deux fois moins de triangles), les débris et filaments minuscules disparaissent, et plus aucune arête de moins de 5 µm ne vient perturber le logiciel de découpe</li>
+        <li>Export 3MF : sommets soudés à 0,0001 mm et triangles écrasés retirés</li>
+        <li>Import de plusieurs SVG à la fois, et export de chaque pièce à part en STL ou 3MF (.zip)</li>
+        <li>Grille : arrondi extérieur et arrondi intérieur des cases</li>
+        <li>Interface : icônes pour les arrondis, couleurs des axes X, Y, Z sur les champs, séparateurs dans le panneau de l'objet, cotes plus discrètes</li>
+        <li>Alignement : clic sur un point autour de la sélection, directement sur le plateau</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-6-1">
+      <header>
+        <h2>Version 1.6.1</h2>
+        
+        <time datetime="2026-11-20">20 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Mise à jour sur place : vérification de la version suivante (version de test de la mise à jour, sans changement d'usage)</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-6-0">
+      <header>
+        <h2>Version 1.6.0</h2>
+        
+        <time datetime="2026-11-20">20 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Mise à jour sur place sous Windows : le bouton « Mettre à jour » ne télécharge que les parties modifiées, puis « Redémarrer et installer » relance l'appli à la place de l'ancienne</li>
+        <li>Une barre de progression suit le téléchargement ; l'installation se fait aussi à la fermeture si on ne redémarre pas tout de suite</li>
+        <li>Si la mise à jour sur place échoue, le téléchargement s'ouvre dans le navigateur, comme avant</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-5-0">
+      <header>
+        <h2>Version 1.5.0</h2>
+        
+        <time datetime="2026-11-20">20 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Page d'accueil au lancement : projets récents (avec la date, et une croix pour les retirer), boutons Nouveau projet et Ouvrir, lien vers le site et contact</li>
+        <li>Mise à jour : un bloc sur l'accueil et une pastille dans la barre, au lieu d'une boîte de dialogue à chaque démarrage</li>
+        <li>Une seule colonne à droite : onglets Formes et Objet ; les actions de sélection (grouper, fusionner, aligner, miroir, répéter, poser) sont dans le panneau de l'objet</li>
+        <li>Symétrie : cliquer sur une copie sélectionne l'objet d'origine ; les parts sont plus lisibles et un repère indique le mode en bas de la scène</li>
+        <li>Maintenir Alt (Option sur Mac) pour agrandir depuis le centre, et Alt ou Cmd en glissant une forme pour la dupliquer</li>
+        <li>Arrondis lisses jusqu'à 100 % (plus d'escaliers) ; arrondi haut, arrondi bas et arrondi côté ; choix arrondi ou chanfrein par icônes</li>
+        <li>Creux : le fond est désactivé par défaut</li>
+        <li>Cotes : largeur × profondeur affichées sur la forme sélectionnée, hauteur pendant le levage, et ombre portée sur le plateau pour une pièce surélevée</li>
+        <li>Grille fine au millimètre quand l'unité est le millimètre</li>
+        <li>Poignées plus petites ; flèches de rotation fines, colorées par axe (X rouge, Y vert, Z bleu) et estompées au repos</li>
+        <li>Notifications plus discrètes ; drapeaux pour le choix de langue ; espace entre Importer et Exporter</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-4-0">
+      <header>
+        <h2>Version 1.4.0</h2>
+        
+        <time datetime="2026-11-19">19 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Nouvelle forme « Grille » : barres droites ou inclinées (angle au choix), en un ou deux sens, avec épaisseur des barres, espacement et cadre réglables</li>
+        <li>Arrondis d'arête haute et basse sur les barres, comme pour les autres formes</li>
+        <li>Étirer une grille ajoute ou retire des cases : les barres gardent leur épaisseur</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-3-0">
+      <header>
+        <h2>Version 1.3.0</h2>
+        
+        <time datetime="2026-11-16">16 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Contacter l'auteur : le bouton enveloppe, en haut à droite, ouvre un formulaire pour envoyer une question, une idée ou un bug</li>
+        <li>Pièces jointes : le projet en cours en une case à cocher, ou des fichiers (capture d'écran, STL, 3MF, SVG)</li>
+        <li>Aussi disponible dans le menu Aide et sur le site</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-2-0">
+      <header>
+        <h2>Version 1.2.0</h2>
+        
+        <time datetime="2026-11-11">11 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Arrondis en pourcentage, plafonnés pour ne pas déformer la pièce ; bascule % / mm, ou saisie directe « 30% » ou « 2mm »</li>
+        <li>« Creuser » en pourcentage (ou épaisseur de paroi en mm), avec une case « Fond »</li>
+        <li>Mode symétrie ×2, ×4, ×8 : le plateau est partagé en parts, ce qu'on pose dans l'une se répète en miroir dans les autres, en direct</li>
+        <li>Répétition avec jauges et aperçu ; en cercle : diamètre, écartement et nombre liés</li>
+        <li>Rotation : crans de 15° quand le curseur est dans l'anneau, degré par degré en dehors</li>
+        <li>Redimensionnement à la souris calé sur le pas de la grille</li>
+        <li>Poignées avec contour, flèches de rotation affinées, panneau allégé (pictos Taille / Position / Rotation)</li>
+        <li>Triangle posé à plat</li>
+        <li>Visserie, piles et aimants : le modèle, la taille et le jeu se règlent dans le panneau de la pièce posée</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-1-0">
+      <header>
+        <h2>Version 1.1.0</h2>
+        
+        <time datetime="2026-11-11">11 novembre 2026</time>
+      </header>
+      <ul>
+        <li>Nouvelles formes : triangle, toit arrondi, polygone (nombre de côtés), étoile (branches, creux, arrondis), bulle de dialogue, engrenage (dents, module, alésage, jeu), MetaFillet</li>
+        <li>Moulures pour cadres : quart-de-rond, demi-rond, doucine, cadre, chambranle, corniche</li>
+        <li>Piles et aimants : logements aux cotes standard (AA, AAA, 18650, CR2032, 9V… aimants Ø3 à Ø20 et blocs), avec jeu réglable</li>
+        <li>Couleur de la grille personnalisable (bouton Plateau)</li>
+        <li>La fenêtre de mise à jour affiche les nouveautés</li>
+      </ul>
+    </article>
+
+    <article class="ver" id="v1-0-0">
+      <header>
+        <h2>Version 1.0.0</h2>
+        
+        
+      </header>
+      <ul>
+        <li>Première version de bureau : projets en fichiers `.3di`, Ouvrir / Enregistrer / Enregistrer sous</li>
+        <li>Formes pleines et vides, groupes, fusion, alignement, arrondis, texte, SVG</li>
+        <li>Import STL, export STL et 3MF</li>
+      </ul>
+    </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>3DInfinite, conçu par Antoine Boursier</span>
+    <span><a href="/">Accueil</a> · <a href="https://github.com/antoineboursier/3DInfinite/releases">Téléchargements sur GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
