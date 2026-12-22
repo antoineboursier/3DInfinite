@@ -180,6 +180,42 @@ ipcMain.handle('recent:peek', async (_e, p) => {
   try { return new Uint8Array(await fs.readFile(p)); } catch (e) { return null; }
 });
 ipcMain.handle('recent:forget', async (_e, p) => { await writeRecent((await readRecent()).filter((r) => r.path !== p)); return true; });
+/* ---------- mode Claude : suit le fichier du projet et un fichier verrou « .travail » ---------- */
+const fsw = require('fs');
+const LOCK_MAX = 10 * 60 * 1000;          // un verrou plus vieux que 10 min est ignoré (travail interrompu)
+let live = null;
+function liveStop() {
+  if (!live) return;
+  fsw.unwatchFile(live.path); fsw.unwatchFile(live.lock); clearTimeout(live.t); clearInterval(live.iv); live = null;
+}
+function liveStart(p) {
+  liveStop();
+  const l = { path: p, lock: p + '.travail', t: 0, iv: 0, locked: false };
+  live = l;
+  const lockState = async () => {
+    let on = false;
+    try { on = Date.now() - (await fs.stat(l.lock)).mtimeMs < LOCK_MAX; } catch (e) { /* pas de verrou */ }
+    if (live === l && on !== l.locked) { l.locked = on; if (win) win.webContents.send('live:lock', on); }
+  };
+  /* on attend que le fichier ne bouge plus (écriture terminée) avant de le lire */
+  const settle = async (mtime) => {
+    try {
+      const st = await fs.stat(p);
+      if (st.mtimeMs !== mtime) { l.t = setTimeout(() => settle(st.mtimeMs), 300); return; }
+      const data = await fs.readFile(p);
+      if (live === l && win) win.webContents.send('live:changed', { path: p, name: path.basename(p), data: new Uint8Array(data) });
+    } catch (e) { /* fichier absent un instant : le prochain changement relancera */ }
+  };
+  fsw.watchFile(p, { interval: 250 }, (cur, prev) => {
+    if (cur.mtimeMs === prev.mtimeMs && cur.size === prev.size) return;
+    clearTimeout(l.t); l.t = setTimeout(() => settle(cur.mtimeMs), 300);
+  });
+  fsw.watchFile(l.lock, { interval: 250 }, lockState);
+  l.iv = setInterval(lockState, 3000);
+  lockState();
+}
+ipcMain.handle('live:watch', (_e, p) => { if (!isProject(p)) return false; liveStart(p); return true; });
+ipcMain.on('live:stop', liveStop);
 ipcMain.on('link:site', () => { shell.openExternal(cfg.site); });
 /* page « Versions » du site (générée depuis CHANGELOG.md), ouverte sur la section de la version demandée */
 ipcMain.on('link:versions', (_e, v) => { shell.openExternal(cfg.site + 'versions/' + (/^\d+\.\d+\.\d+$/.test(v) ? '#v' + v.replace(/\./g, '-') : '')); });

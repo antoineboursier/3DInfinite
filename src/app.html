@@ -204,6 +204,24 @@ details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 summary{cursor:pointer;font-weight:600;font-size:12.5px;margin-bottom:8px}
 .dims{font-variant-numeric:tabular-nums;margin:0;color:var(--muted)}
 
+/* texte : sélecteur de police avec aperçu */
+#t-str{font:inherit}
+.fontbtn{height:38px;padding:0 10px;line-height:38px;text-align:left;overflow:hidden;white-space:nowrap;cursor:pointer;font-size:1.1em;contain:paint}
+.tbar{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px;align-items:center}
+.tbar .fld{margin:0}.tbar select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:5px 7px;min-width:0}
+.tbtns{display:inline-flex;gap:3px}
+.tbtns button{min-width:30px;height:30px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--muted-hi);display:inline-grid;place-items:center;cursor:pointer}
+.tbtns button[aria-pressed="true"]{background:var(--select);color:var(--accent-fg);border-color:transparent}
+.tbtns button:disabled{opacity:.35;cursor:default}
+.tbtns svg{width:16px;height:16px}
+.fontpop{width:300px;padding:8px}
+#fp-list{max-height:min(340px,50vh);overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:1px}
+#fp-list button{flex:none;height:36px;border:0;background:transparent;text-align:left;padding:0 10px;border-radius:9px;font-size:18px;line-height:36px;white-space:nowrap;overflow:hidden;text-overflow:clip;color:var(--fg);cursor:pointer;contain:paint}
+#fp-list button:hover{background:var(--hover)}
+#fp-list button[aria-selected="true"]{background:var(--field);color:var(--select)}
+#fp-list .fsep{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 3px}
+#fp-list hr{border:0;border-top:1px solid var(--line);margin:6px 2px}
+
 /* menus et bulles */
 .pop{position:fixed;z-index:30;padding:12px;min-width:180px;max-width:min(300px,calc(100vw - 16px))}
 .menu{display:flex;flex-direction:column;gap:2px;padding:7px}
@@ -222,6 +240,13 @@ summary{cursor:pointer;font-weight:600;font-size:12.5px;margin-bottom:8px}
 .help b{font-weight:600;color:var(--select)}
 .note{color:var(--muted);font-size:12px;margin:10px 0 0}
 
+/* bouton du mode lumière, au-dessus des réglages du plateau : seulement dans un projet de boîte à lumière */
+#b-light{position:absolute;right:12px;bottom:58px;background:var(--glass);border:1px solid var(--warm);color:var(--warm);box-shadow:var(--clay);backdrop-filter:blur(10px)}
+#b-light:hover{background:var(--warm);color:var(--warm-fg)}
+/* module Lumière : une page à part (lampe.html), en plein écran au-dessus de la scène */
+#light{position:fixed;inset:0;z-index:45;background:var(--bg)}
+#light[hidden]{display:none}
+#light iframe{display:block;width:100%;height:100%;border:0}
 #dlg-contact{width:min(470px,calc(100vw - 24px));padding:20px;color:var(--fg);background:var(--panel)}
 #dlg-contact::backdrop{background:rgba(6,4,26,.62)}
 #dlg-contact h3{margin:0;font-size:16px;font-weight:600}
@@ -278,6 +303,19 @@ summary{cursor:pointer;font-weight:600;font-size:12.5px;margin-bottom:8px}
 .dimsrow .chk{margin:0 0 8px}
 .dimunit{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-bottom:8px}
 .view.over::after{content:"";position:absolute;inset:10px;border:2px dashed var(--select);border-radius:16px;pointer-events:none}
+#claude{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding-top:92px;background:rgba(20,16,56,.14);cursor:progress;animation:clGlow 2.4s ease-in-out infinite}
+#claude[hidden]{display:none}
+.cl-banner{display:flex;align-items:center;gap:10px;max-width:80%;padding:9px 16px;border-radius:12px;border:1px solid var(--line-select);background:rgba(20,16,56,.82);backdrop-filter:blur(10px);color:var(--muted-hi);font-size:15.5px;font-weight:500;box-shadow:0 8px 22px rgba(4,2,24,.5);cursor:default}
+.cl-banner b{color:var(--fg);font-weight:600;white-space:nowrap}
+#cl-info{color:var(--select);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+#cl-info:empty{display:none}
+.cl-dot{width:9px;height:9px;border-radius:50%;background:var(--select);flex:none;animation:clDot 1s ease-in-out infinite}
+@keyframes clDot{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.25);opacity:1}}
+@keyframes clGlow{0%,100%{box-shadow:inset 0 0 0 2px rgba(94,230,216,.35),inset 0 0 50px rgba(94,230,216,.08)}50%{box-shadow:inset 0 0 0 2px rgba(94,230,216,.7),inset 0 0 90px rgba(94,230,216,.2)}}
+#b-live:disabled{cursor:default;opacity:1}
+#b-live[aria-pressed=false]:disabled{opacity:.38}
+#b-live[aria-pressed=true] svg{animation:clDot 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#claude,.cl-dot,#b-live svg{animation:none!important}}
 #fatal{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--scene);color:var(--danger);font-weight:500;z-index:40}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:rgba(168,158,255,.3);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
@@ -328,7 +366,7 @@ summary{cursor:pointer;font-weight:600;font-size:12.5px;margin-bottom:8px}
 .drop-zone .ic{width:20px;height:20px;color:var(--select)}
 
 /* masquer le chrome de l'éditeur quand l'accueil laisse voir le plateau 3D en plein écran */
-body.home-3d .bar,body.home-3d .lib,body.home-3d .vtools,body.home-3d .chips,body.home-3d #symbadge{display:none!important}
+body.home-3d .bar,body.home-3d .lib,body.home-3d .vtools,body.home-3d .chips,body.home-3d #b-light,body.home-3d #symbadge{display:none!important}
 body.home-3d .work{padding:0;grid-template-columns:minmax(0,1fr)}
 body.home-3d .view{border:0;border-radius:0;box-shadow:none}
 
@@ -344,7 +382,7 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
 .home-h1{margin:0 auto;font-size:var(--fs-hero);font-weight:var(--fw-bold);line-height:var(--lh-tight);letter-spacing:-.025em;color:var(--fg);text-wrap:balance;max-width:22ch}
 .home-lead{margin:var(--sp-3) auto 0;font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--muted-hi);max-width:60ch}
 .home-sec-title{margin:0;font-size:var(--fs-xl);font-weight:var(--fw-semi);letter-spacing:-.01em;text-transform:none;color:var(--fg)}
-.home-deck-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5);max-width:680px;margin:var(--sp-8) auto 0}
+.home-deck-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--sp-5);max-width:960px;margin:var(--sp-8) auto 0}
 .home-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);width:100%;min-height:156px;padding:var(--sp-6) var(--sp-5);border-radius:var(--r-xl);text-align:center}
 .home-act .ic{width:26px;height:26px}
 .act-copy{display:grid;gap:3px;min-width:0;width:100%}
@@ -400,6 +438,7 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
   <button class="ib" id="b-open" data-i="open" data-tt="Ouvrir un projet"></button>
   <button class="ib" id="b-save" data-i="save" data-tt="Enregistrer le projet (Ctrl+S)"></button>
   <button class="ib" id="b-auto" data-i="auto" aria-pressed="true" hidden></button><span id="save-ago" hidden></span>
+  <button class="ib" id="b-live" data-i="live" aria-pressed="false" disabled tabindex="-1" hidden></button>
   <div class="sep"></div>
   <button class="ib" id="b-copy" data-i="copy" data-tt="Copier (Ctrl+C)"></button>
   <button class="ib" id="b-paste" data-i="paste" data-tt="Coller (Ctrl+V)"></button>
@@ -437,6 +476,8 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
       <button class="ib" id="b-plate" data-i="grid" data-pop="pop-plate" data-tt="Plateau et unités"></button>
     </div>
 
+    <button class="btn" id="b-light" data-i="bulb" data-tt="Allumer la boîte et vérifier que le spot rentre" hidden><span data-t="Mode lumière"></span></button>
+
     <div class="panel menu" id="ctx" hidden></div>
     <div id="toast" hidden></div>
     <div id="tip" hidden></div>
@@ -445,6 +486,7 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
     <div id="notes"></div>
     <div class="panel" id="note-pop" hidden><textarea id="note-text" rows="3" maxlength="300"></textarea><button type="button" class="ib" id="note-del" data-i="del" data-tt="Supprimer la note"></button></div>
     <div id="fatal" hidden></div>
+    <div id="claude" hidden><div class="cl-banner"><span class="cl-dot"></span><b data-t="Claude travaille sur le projet"></b><span id="cl-info"></span><button class="lnk" id="cl-free" data-t="Reprendre la main (Échap)"></button></div></div>
   </main>
 
   <aside class="lib">
@@ -516,12 +558,26 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
           <div class="unitsw" id="unitsw" role="group" data-tt="Régler les arrondis en pourcentage ou en valeur réelle"><button id="u-pct">%</button><button id="u-mm">mm</button></div>
           <div id="insp-prof" hidden>
             <div id="prof-text">
-              <input class="wide" id="t-str" data-tt="Texte" style="margin-bottom:6px">
-              <div class="row two" style="grid-template-columns:2fr 1fr">
-                <label class="fld"><span data-t="Police"></span><select id="t-font"></select></label>
+              <textarea class="wide" id="t-str" rows="2" data-tt="Texte (Entrée pour aller à la ligne)" style="margin-bottom:6px;resize:vertical;min-height:40px;line-height:1.3"></textarea>
+              <button type="button" class="wide fontbtn" id="t-font" data-pop="pop-font" aria-expanded="false" data-tt="Police"></button>
+              <div class="row two" style="grid-template-columns:1fr 1fr;margin-top:6px">
                 <label class="fld"><span data-t="Taille"></span><input id="t-size" inputmode="decimal"></label>
+                <label class="fld"><span data-t="Interligne (%)"></span><input id="t-lh" inputmode="decimal" data-tt="Hauteur de ligne en pourcentage (100 = normale)"></label>
               </div>
-              <div class="acts"><button class="btn sm" id="t-local" data-t="Polices du PC"></button><button class="btn sm" id="t-file" data-t="Fichier de police"></button></div>
+              <div class="tbar" id="t-bar">
+                <label class="fld" id="t-stylew"><select id="t-style" data-tt="Style de la police"></select></label>
+                <div class="tbtns">
+                  <button type="button" id="t-b" data-tt="Gras"><b>G</b></button><button type="button" id="t-i" data-tt="Italique"><i>I</i></button><button type="button" id="t-s" data-tt="Barré"><s>S</s></button>
+                </div>
+                <div class="tbtns" id="t-al">
+                  <button type="button" data-a="left" data-i="alL" data-tt="Aligner à gauche"></button><button type="button" data-a="center" data-i="alC" data-tt="Centrer"></button><button type="button" data-a="right" data-i="alR" data-tt="Aligner à droite"></button>
+                </div>
+              </div>
+              <div id="t-vars" style="margin-top:8px" hidden>
+                <div class="sl" data-ax="wght"><span data-t="Graisse" data-tt="Épaisseur des lettres : cette police est variable, toutes les valeurs sont possibles"></span><input type="range"><input inputmode="decimal"></div>
+                <div class="sl" data-ax="wdth"><span data-t="Largeur" data-tt="Largeur des lettres"></span><input type="range"><input inputmode="decimal"></div>
+                <div class="sl" data-ax="slnt"><span data-t="Inclinaison" data-tt="Inclinaison des lettres"></span><input type="range"><input inputmode="decimal"></div>
+              </div>
             </div>
             <div class="row two" id="insp-gen" hidden></div>
             <label class="fld" id="row-tw" style="margin-bottom:8px"><span data-t="Largeur du dessus"></span><input id="f-tw" inputmode="decimal" data-tt="Largeur X du dessus : plus petite que le bas, la forme se resserre vers le haut (cône ou pyramide tronqués). Le creux garde son épaisseur."></label>
@@ -582,6 +638,7 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
 </div>
 
 <!-- bulles -->
+<div class="panel pop fontpop" id="pop-font" hidden><input type="search" id="fp-q" class="wide" data-ph="Chercher une police" autocomplete="off" spellcheck="false"><div id="fp-list" role="listbox"></div></div>
 <div class="panel pop" id="pop-align" hidden><div class="aligns" id="aligns"></div><p data-t="Ou clique un point autour de la sélection sur le plateau." style="margin:8px 0 0;max-width:190px;font-size:11px;color:var(--muted)"></p></div>
 <div class="panel pop" id="pop-mirror" hidden><div class="mirrors">
   <button class="ib" id="m-x" data-i="mirror" data-tt="Miroir gauche-droite">X</button>
@@ -684,6 +741,9 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
           <button class="btn btn-lg home-act home-act-open" id="h-open" data-i="open">
             <span class="act-copy"><strong data-t="Ouvrir un projet"></strong><small data-t="Fichier .3di depuis ton ordinateur"></small></span>
           </button>
+          <button class="btn btn-lg home-act" id="h-light" data-i="bulb">
+            <span class="act-copy"><strong data-t="Boîte à lumière"></strong><small data-t="Un message projeté sur le mur"></small></span>
+          </button>
         </div>
 
         <button type="button" class="drop-zone" id="h-drop" data-i="import">
@@ -701,6 +761,7 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
     </div>
   </div>
 </section>
+<div id="light" hidden></div>
 <dialog class="panel" id="dlg-contact" aria-labelledby="ct-title">
   <form id="ct-form" novalidate>
     <h3 id="ct-title" data-t="Contacter l'auteur"></h3>
@@ -722,7 +783,6 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
 <input type="file" id="in-stl" accept=".stl" multiple hidden>
 <input type="file" id="in-proj" accept=".3di,.json,application/json" hidden>
 <input type="file" id="in-svg" accept=".svg,image/svg+xml" multiple hidden>
-<input type="file" id="in-font" accept=".ttf,.otf,.woff" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
@@ -730,7 +790,8 @@ body.home-3d .view{border:0;border-radius:0;box-shadow:none}
 <script type="module">
 /*__MANIFOLD_JS__*/
 const WASM_B64 = "__WASM_B64__";
-const FONT_B64 = "__FONT_B64__";
+const FONT_B64 = "__FONT_B64__", HB_B64 = "__HB_B64__";
+/*__VARFONT_JS__*/
 /*__GEOM_JS__*/
 
 const $ = id => document.getElementById(id);
@@ -1543,14 +1604,84 @@ async function saveProject(as,silent){
    pas pendant un geste (glisser, boîte ouverte) ; jamais avec une scène vide (on n'écrase pas un fichier par un plateau vide) ;
    à la perte du focus et avant de fermer / ouvrir / créer ; si l'écriture échoue, pause jusqu'au prochain enregistrement manuel. */
 const AUTO={on:(()=>{ try{ return localStorage.getItem('3di-auto-save')!=='0'; }catch(e){ return true; } })(), idle:30000, max:120000, t:0, first:0, busy:false, paused:false, told:false, last:0};
+/* ---------- mode Claude : le fichier du projet est suivi, la scène se recharge à chaque enregistrement de Claude ---------- */
+const LIVE={locked:false, veil:false, freed:false, grace:0, n:0, sig:new Map(), flash:new Map(), path:null};
+const liveKeys=list=>{ const seen={}; return list.map(o=>{ seen[o.name]=(seen[o.name]||0)+1; return [o.name+'#'+seen[o.name],o]; }); };
+const liveSigs=()=>{ const r=x=>Math.round(x*100)/100, m=new Map();
+  for(const [k,o] of liveKeys(S.objs)){ const v=o.base.verts, n=v.length;
+    m.set(k,[o.kind,o.color,o.hole,o.pos.map(r),o.rot.map(r),o.size.map(r),n,o.base.tris.length,n?r(v[0]+v[n>>1]+v[n-1]+v[n>>2]):0,o.children?o.children.length:0].join('|')); }
+  return m; };
+/* l'appli suit toujours le fichier du projet ouvert ; le voile et le rechargement ne servent que lorsque Claude pose son verrou */
+function liveUI(){
+  const b=$('b-live'); if(!b) return;
+  b.setAttribute('aria-pressed',LIVE.locked);
+  b.dataset.tt=LIVE.locked?'Claude travaille sur le projet':'Claude peut modifier ce projet en direct : il se met à jour tout seul';
+  b.title=T(b.dataset.tt); b.setAttribute('aria-label',b.title);
+}
+function liveFollow(path){
+  if(!DESK||!DESK.liveWatch||path===LIVE.path) return;
+  LIVE.path=path; LIVE.locked=false; LIVE.freed=false; LIVE.grace=0; liveVeil(false);
+  if(path) DESK.liveWatch(path); else DESK.liveStop();
+  liveUI();
+}
+async function liveLock(on){
+  if(!LIVE.path) return;
+  if(on){
+    LIVE.locked=true; liveUI(); if(!LIVE.freed) liveVeil(true);
+    if(DOC.dirty) await saveProject(false,true);   /* tes modifications en cours sont enregistrées avant que Claude ne reprenne le fichier */
+    LIVE.sig=liveSigs();
+  }else{ LIVE.locked=false; LIVE.freed=false; LIVE.grace=Date.now()+4000; liveVeil(false); liveUI(); }   /* 4 s de grâce : la dernière étape peut arriver après le retrait du verrou */
+}
+function liveVeil(on){
+  if(on===LIVE.veil) return; LIVE.veil=on; $('claude').hidden=!on;
+  if(on){ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); closePops(); hideCtx(); }
+  else $('cl-info').textContent='';
+}
+/* l'utilisateur reprend la main : le voile reste levé jusqu'à ce que Claude retire son verrou (fin de son travail) */
+function liveFree(){ LIVE.freed=true; liveVeil(false); }
+function liveApply(f){
+  const cp=camera.position.clone(), ct=controls.target.clone(), before=LIVE.sig;
+  try{ const d=JSON.parse(new TextDecoder().decode(f.data)); pushUndo(); try{ deserialize(d); }catch(e){ S.undo.pop(); throw e; } upgradeOld(); }
+  catch(e){ return; }   /* fichier encore en cours d'écriture : on attend l'enregistrement suivant */
+  camera.position.copy(cp); controls.target.copy(ct); controls.update();   /* la caméra reste où elle est */
+  refresh(); setDoc(DOC.path,DOC.name,false);
+  const after=liveSigs(), news=[], chg=[], keys=new Map(liveKeys(S.objs));
+  for(const [k,v] of after) if(!before.has(k)) news.push(k); else if(before.get(k)!==v) chg.push(k);
+  const gone=[...before.keys()].filter(k=>!after.has(k)), now=performance.now();
+  for(const k of news) LIVE.flash.set(keys.get(k).id,{t:now,pop:true});
+  for(const k of chg) LIVE.flash.set(keys.get(k).id,{t:now,pop:false});
+  LIVE.sig=after; LIVE.n++; draw();
+  const nm=k=>k.replace(/#1$/,'').replace(/#(\d+)$/,' $1'), parts=[];
+  if(news.length) parts.push('+ '+news.slice(0,3).map(nm).join(', ')+(news.length>3?' … ('+news.length+')':''));
+  if(chg.length) parts.push('~ '+chg.slice(0,3).map(nm).join(', ')+(chg.length>3?' … ('+chg.length+')':''));
+  if(gone.length) parts.push('- '+gone.slice(0,3).map(nm).join(', ')+(gone.length>3?' … ('+gone.length+')':''));
+  const txt=T('Mise à jour {0}',LIVE.n)+(parts.length?'  ·  '+parts.join('   '):'');
+  if(LIVE.veil) $('cl-info').textContent=txt; else toast(txt);
+}
+/* clignotement des objets touchés : lueur qui s'éteint, et petit rebond pour les nouveaux */
+function liveFlash(now){
+  if(!LIVE.flash.size) return;
+  const done=[];
+  for(const [id,e] of LIVE.flash){
+    const m=meshes.get(id), o=byId(id), t=(now-e.t)/1500;
+    if(!m||!o||t>=1){ done.push(id); continue; }
+    m.material.emissive.set(theme.accent||'#5ee6d8'); m.material.emissiveIntensity=.7*(1-t)*(1-t);
+    if(e.pop){ const u=Math.min(1,t/.35), k=1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2), s=Math.max(.001,k);
+      m.scale.set(o.size[0]/o.base.size[0]*s,o.size[1]/o.base.size[1]*s,o.size[2]/o.base.size[2]*s); }
+  }
+  for(const id of done){ LIVE.flash.delete(id); const m=meshes.get(id); if(m) m.userData.sig=''; }
+  if(done.length) syncMeshes();
+  draw();
+}
+addEventListener('keydown',e=>{ if(!LIVE.veil) return; if(e.key==='Escape') liveFree(); e.stopImmediatePropagation(); e.preventDefault(); },true);
 function autoPlan(){
-  if(!AUTO.on||AUTO.paused||!DESK||!DOC.dirty||!DOC.path) return;
+  if(LIVE.locked||!AUTO.on||AUTO.paused||!DESK||!DOC.dirty||!DOC.path) return;
   const now=Date.now(); if(!AUTO.first) AUTO.first=now;
   clearTimeout(AUTO.t); AUTO.t=setTimeout(autoRun,Math.max(1500,Math.min(AUTO.idle,AUTO.first+AUTO.max-now)));
 }
 async function autoRun(){
   clearTimeout(AUTO.t);
-  if(!AUTO.on||AUTO.paused||AUTO.busy||!DESK||!DOC.dirty||!DOC.path||!S.objs.length) return;
+  if(LIVE.locked||!AUTO.on||AUTO.paused||AUTO.busy||!DESK||!DOC.dirty||!DOC.path||!S.objs.length) return;
   if((typeof drag!=='undefined'&&drag)||document.querySelector('dialog[open]')){ AUTO.t=setTimeout(autoRun,3000); return; }   /* en plein geste : on réessaie dans un instant */
   AUTO.busy=true;
   try{ const ok=await saveProject(false,true); if(!ok){ AUTO.paused=true; toast("L'enregistrement automatique est en pause : enregistre le projet à la main."); } }
@@ -1630,7 +1761,7 @@ const DESK = window.desktop || MOCK_DESK;
 const DOC = {path:null, name:null, dirty:false};
 function docTitle(){ document.title=(DOC.dirty?'● ':'')+(DOC.name||T('Sans titre'))+' - 3DInfinite'; if(DESK) DESK.setDoc({dirty:DOC.dirty, path:DOC.path}); }
 function markDirty(){ if(!DESK||DOC.dirty) return; DOC.dirty=true; docTitle(); }
-function setDoc(path,name,dirty){ if(path!==DOC.path) AUTO.last=0; DOC.path=path; DOC.name=name; DOC.dirty=dirty; docTitle(); if(!dirty){ try{ localStorage.removeItem('3di-recover'); }catch(e){} } }
+function setDoc(path,name,dirty){ if(path!==DOC.path){ AUTO.last=0; liveFollow(path); } DOC.path=path; DOC.name=name; DOC.dirty=dirty; docTitle(); if(!dirty){ try{ localStorage.removeItem('3di-recover'); }catch(e){} } }
 async function guard(final){
   if(!DESK||!DOC.dirty) return true;
   if(AUTO.on&&!AUTO.paused&&DOC.path&&S.objs.length&&await saveProject(false,true)) return true;   /* enregistrement automatique : on enregistre au lieu de demander */
@@ -1661,7 +1792,7 @@ if(DESK){
     else if(cmd==='home') showHome();
   });
   DESK.onOpenFile(async f=>{ if(await guard()) loadDoc(f); });
-  DESK.onEdit(cmd=>{ if(cmd==='copy') copySel(); else if(cmd==='paste') pasteSel(); else if(cmd==='selectAll'){ S.sel=new Set(S.objs.map(o=>o.id)); refresh(); } });
+  DESK.onEdit(cmd=>{ if(LIGHT.fr) return; if(cmd==='copy') copySel(); else if(cmd==='paste') pasteSel(); else if(cmd==='selectAll'){ S.sel=new Set(S.objs.map(o=>o.id)); refresh(); } });
 }
 /* flèches haut et bas dans un champ numérique : pas de 1 (ou de 10 avec Maj), la valeur est appliquée comme si on l'avait tapée */
 addEventListener('keydown',e=>{
@@ -1676,6 +1807,56 @@ addEventListener('keydown',e=>{
   el.value=String(v).replace('.',S.lang==='fr'?',':'.')+m[2];
   el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
 });
+/* ---------- module Lumière ----------
+   Accueil > Boîte à lumière crée un projet à partir d'un message ; dans un tel projet, le bouton Mode lumière l'allume, sans rien modifier.
+   La page app/lampe.html (sources : src/lampe) tourne dans un cadre ; tout passe par messages. */
+const LIGHT={fr:null, create:false};
+const LAMP_NAMES={'Corps de lampe':'body','Lettres de façade':'let','Bouton':'btn','Socle mural':'base'};   /* premières lampes, sans étiquette */
+const lampRole=o=>o.lampe?o.lampe.role:LAMP_NAMES[o.name];
+const lampBody=o=>lampRole(o)==='body'?o:(o.children||[]).find(c=>!c.hole&&lampBody(c));   /* le corps, même fusionné avec d'autres pièces */
+const lampOf=()=>{ const is=o=>!o.hole&&lampBody(o), body=selected().find(is)||S.objs.find(is); if(!body) return [];
+  const id=o=>o.lampe&&o.lampe.id, k=lampBody(body), near=r=>S.objs.find(o=>lampRole(o)===r&&id(o)===id(k)); return [body,...['let','btn','base'].map(near).filter(Boolean)]; };
+const lightUI=()=>{ $('b-light').hidden=!DESK||!lampOf().length; };
+function openLight(create){
+  if(LIGHT.fr) return; closePops(); hideCtx(); LIGHT.create=create===true;
+  const fr=document.createElement('iframe'); fr.title=T(LIGHT.create?'Boîte à lumière':'Mode lumière'); fr.src='lampe.html?app=1&lang='+S.lang; LIGHT.fr=fr; $('light').replaceChildren(fr); $('light').hidden=false; fr.focus();
+}
+async function newLight(){ if(await guard()) openLight(true); }
+function closeLight(){ LIGHT.fr=null; $('light').replaceChildren(); $('light').hidden=true; if(!$('home').hidden) $('h-light').focus(); else if(!$('b-light').hidden) $('b-light').focus(); draw(); }
+/* une face bien grasse par famille : les traits fins ne passent ni l'impression ni la projection */
+const lightFonts=()=>[...FAMS.values()].map(f=>{ const up=f.faces.filter(x=>x.lf&&!x.ital), x=up.find(x=>/black|heavy|extra ?bold/i.test(x.style))||up.find(x=>x.bold)||up[0]; return x&&{name:f.name,id:x.id}; }).filter(Boolean);
+/* boîte du corps d'origine quand il est fusionné : c'est elle qui donne l'axe de la LED et le mur */
+function lightBox(o){
+  const k=lampBody(o); if(k===o||!o.origin) return null;
+  const q=boxOf(k), m=matrixOf(o), b=new THREE.Box3(new THREE.Vector3(...q.min.map((x,i)=>x-o.origin[i])),new THREE.Vector3(...q.max.map((x,i)=>x-o.origin[i]))).applyMatrix4(m);
+  return {min:b.min.toArray(),max:b.max.toArray()};
+}
+function lightParts(){
+  const lamp=lampOf(); if(LIGHT.create||!lamp.length) return [];
+  return [...lamp,...S.objs.filter(o=>!o.hole&&!lamp.includes(o)&&!lampRole(o))].map(o=>{ const e=matrixOf(o).elements, s=o.base.verts, v=new Float32Array(s.length);
+    for(let a=0;a<v.length;a+=3){ const x=s[a],y=s[a+1],z=s[a+2]; for(let k=0;k<3;k++) v[a+k]=e[k]*x+e[4+k]*y+e[8+k]*z+e[12+k]; }
+    const tag=o===lamp[0]?{role:'body',set:(lampBody(o).lampe||{}).set,box:lightBox(o)}:lamp.includes(o)?{role:lampRole(o),off:o.lampe&&o.lampe.off}:null;
+    return {verts:v,tris:new Uint32Array(o.base.tris),name:o.name,color:o.color,tag}; });
+}
+/* la boîte créée devient un nouveau projet, centré sur le plateau de l'utilisateur */
+function lightAdd(doc,name){
+  const d=decodeDoc(doc), id=Date.now().toString(36), dx=S.plate[0]/2-128, dy=S.plate[1]/2-128;
+  for(const o of d.objs){ o.lampe={...o.lampe,id}; o.pos[0]+=dx; o.pos[1]+=dy; }
+  for(const n of d.notes){ n.p[0]+=dx; n.p[1]+=dy; }
+  S.objs=d.objs; S.notes=d.notes; S.nextId=d.nextId; S.count={}; S.sel.clear(); S.undo.length=0; S.redo.length=0; S.sym=0;
+  closeLight(); setDoc(null,name||null,true); refresh(); hideHome(); fitView(); toast('Boîte créée. Le mode lumière est en bas à droite.');
+}
+addEventListener('message',async e=>{
+  const d=e.data, fr=LIGHT.fr; if(!fr||e.source!==fr.contentWindow||!d||!d.lampe) return;
+  const say=(m,x)=>{ if(LIGHT.fr===fr) fr.contentWindow.postMessage({lampe:1,...m},'*',x||[]); };
+  if(d.t==='ready'){ const parts=lightParts(); say({t:'init',parts,fonts:lightFonts()},parts.flatMap(p=>[p.verts.buffer,p.tris.buffer])); }
+  else if(d.t==='close') closeLight();
+  else if(d.t==='add') lightAdd(d.doc,d.name);
+  else if(d.t==='font'){ let buf=null; try{ buf=await (await FACES.get(d.id).lf.blob()).arrayBuffer(); }catch(x){ console.error(x); } const q=FACES.get(d.id)||{}; say({t:'font',id:d.id,buf,style:q.style,family:q.family},buf?[buf]:[]); }
+  else if(d.t==='save'){ const r=await DESK.saveFile({name:d.name+'.3di',kind:'project',data:new TextEncoder().encode(JSON.stringify(d.doc))}); if(r) say({t:'say',text:T('Essai enregistré.')}); }
+});
+/* le module est ouvert : aucun raccourci ne doit agir sur la scène cachée derrière */
+addEventListener('keydown',e=>{ if(!LIGHT.fr) return; if(e.key==='Escape') closeLight(); e.stopImmediatePropagation(); },true);
 /* ---------- page d'accueil (Command Deck) : projets récents avec aperçu 3D, glisser-déposer, mise à jour ---------- */
 let UPD=null, homeRecentList=[], thumbGenId=0, thumbRT=null, thumbC2=null, thumbBuf=null;
 const HOME_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1861,6 +2042,7 @@ function showHome(){
 }
 $('b-start').onclick=showHome; $('b-update').onclick=showHome; $('h-close').onclick=hideHome;
 $('h-new').onclick=()=>newProject();
+$('h-light').onclick=newLight;
 $('h-open').onclick=()=>{ if(window.desktop) openDialog(); else $('in-proj').click(); };
 $('h-drop').onclick=()=>{ if(window.desktop) openDialog(); else $('in-proj').click(); };
 $('h-site').onclick=()=>{ if(DESK) DESK.openSite(); };
@@ -1932,8 +2114,46 @@ async function sendContact(){
   else ctSay(CT_ERR[r&&r.error]||CT_ERR.send,true);
 }
 /* ---------- texte et SVG ---------- */
-const FONTS=new Map(); let localFonts=[];
-try{ if(window.opentype) FONTS.set('builtin',{label:'Inter Bold (intégrée)', font:opentype.parse(unb64(FONT_B64).buffer)}); }catch(e){ console.error(e); }
+/* FONTS : polices déjà lues (id -> {font}) ; FAMS : familles proposées (nom -> faces) ; FACES : id -> face. Les polices du PC sont listées dès le démarrage, leur fichier n'est lu qu'à l'usage. */
+const FONTS=new Map(), FAMS=new Map(), FACES=new Map(), BUILTIN_FAM='Inter (intégrée)';
+try{ if(window.opentype) FONTS.set('builtin',{label:'Inter Bold', font:opentype.parse(unb64(FONT_B64).buffer)}); }catch(e){ console.error(e); }
+const isBold=st=>/\bbold\b/i.test(st)&&!/semi|demi/i.test(st), isItal=st=>/italic|oblique/i.test(st);
+const styBase=st=>st.replace(/\b(bold|italic|oblique|regular|normal)\b/gi,'').replace(/\s+/g,' ').trim()||'Regular';
+function addFace(family,style,id,lf){
+  let fam=FAMS.get(family); if(!fam){ fam={name:family,faces:[]}; FAMS.set(family,fam); }
+  const f={id,family,style,lf,bold:isBold(style),ital:isItal(style),base:styBase(style)}; fam.faces.push(f); FACES.set(id,f); return f;
+}
+function sortFams(){
+  for(const fam of FAMS.values()) fam.faces.sort((a,b)=>(a.base==='Regular'?0:1)-(b.base==='Regular'?0:1)||a.base.localeCompare(b.base)||(a.bold-b.bold)||(a.ital-b.ital));
+}
+if(FONTS.has('builtin')){
+  addFace(BUILTIN_FAM,'Bold','builtin',null);
+  try{ document.fonts.add(new FontFace('3DI Inter',unb64(FONT_B64).buffer,{weight:'700'})); }catch(e){}
+}
+/* polices variables : id de face -> {buf, v (axes), at (valeurs du style)}. Un texte peut porter ses propres valeurs (text.vx, par exemple {wght:650}) :
+   chaque réglage donne une police à part, gardée dans FONTS sous la clé fontKey (les dernières seulement). */
+const VF=typeof makeVarFont==='function'?makeVarFont(()=>unb64(HB_B64)):null, VAR=new Map(), VAR_KEEP=24;
+const fontKey=t=>t.vx?t.font+'@'+JSON.stringify(t.vx):t.font;
+/* une police que le moteur de texte ne sait pas lire est retirée de la liste, sans message, et oubliée pour les prochaines fois */
+const FP_BAD='3di-fonts-bad'; let fpBad=new Set(); try{ fpBad=new Set(JSON.parse(localStorage.getItem(FP_BAD)||'[]')); }catch(e){}
+function dropFace(id){
+  const f=FACES.get(id); if(!f) return;
+  FACES.delete(id); const fam=FAMS.get(f.family); fam.faces=fam.faces.filter(x=>x!==f);
+  if(!fam.faces.length){ FAMS.delete(f.family); for(const b of $('fp-list').querySelectorAll('button[data-fam]')) if(b.dataset.fam===f.family) b.remove(); }
+  fpBad.add(id); try{ localStorage.setItem(FP_BAD,JSON.stringify([...fpBad])); }catch(e){}
+}
+async function initFonts(){
+  if(!window.queryLocalFonts) return;
+  try{ for(const lf of await window.queryLocalFonts()) if(!fpBad.has('local:'+lf.postscriptName)) addFace(lf.family,lf.style,'local:'+lf.postscriptName,lf); }
+  catch(e){ console.error(e); return; }
+  sortFams(); fontPopFill(); if(selected()[0]) updateInspector();
+}
+/* la face qui ressemble le plus à `from` dans la famille donnée (même graisse/italique/variante si possible) */
+function pickFace(fam,from){
+  const fs=fam.faces; if(!from) return fs.find(f=>f.base==='Regular'&&!f.bold&&!f.ital)||fs[0];
+  return fs.find(f=>f.style===from.style)||fs.find(f=>f.base===from.base&&f.bold===from.bold&&f.ital===from.ital)||fs.find(f=>f.base==='Regular'&&f.bold===from.bold&&f.ital===from.ital)
+    ||fs.find(f=>f.base==='Regular'&&!f.bold&&!f.ital)||fs[0];
+}
 function centered(polys){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const c of polys) for(const q of c){ if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0]; if(q[1]<y0)y0=q[1]; if(q[1]>y1)y1=q[1]; }
@@ -1941,23 +2161,39 @@ function centered(polys){
   return {polys:polys.map(c=>c.map(q=>[q[0]-cx,q[1]-cy])), w:x1-x0, h:y1-y0};
 }
 function cleanPolys(polys,rule){ const cs=new CrossSection(polys,rule); const out=cs.toPolygons().map(G.dedupe).filter(c=>c.length>2); cs.delete(); return out; }
-function textPolys(str, fontId, size){
-  const f=FONTS.get(fontId); if(!f) return null;
-  const cmds=f.font.getPath(str,0,0,size).commands, polys=[], N=10; let cur=null, x=0, y=0;
-  for(const c of cmds){
-    if(c.type==='M'){ if(cur&&cur.length>2) polys.push(cur); cur=[[c.x,-c.y]]; }
-    else if(c.type==='L') cur.push([c.x,-c.y]);
-    else if(c.type==='Q') for(let i=1;i<=N;i++){ const u=i/N, v=1-u; cur.push([v*v*x+2*v*u*c.x1+u*u*c.x, -(v*v*y+2*v*u*c.y1+u*u*c.y)]); }
-    else if(c.type==='C') for(let i=1;i<=N;i++){ const u=i/N, v=1-u; cur.push([v*v*v*x+3*v*v*u*c.x1+3*v*u*u*c.x2+u*u*u*c.x, -(v*v*v*y+3*v*v*u*c.y1+3*v*u*u*c.y2+u*u*u*c.y)]); }
-    if(c.x!==undefined){ x=c.x; y=c.y; }
-  }
-  if(cur&&cur.length>2) polys.push(cur);
+/* aplatissement des courbes : autant de segments qu'il en faut pour rester à 0,01 mm de la vraie courbe, quelle que soit la taille du texte */
+const FLAT_TOL=.01;
+function textPolys(text){
+  const f=FONTS.get(fontKey(text)); if(!f) return null;
+  const font=f.font, size=text.size, lines=String(text.str).split(/\r?\n/), al=text.al||'center';
+  const gap=(font.tables&&font.tables.hhea&&font.tables.hhea.lineGap)||0;
+  const step=(font.ascender-font.descender+gap)/font.unitsPerEm*size*(text.lh>0?text.lh:100)/100;
+  const polys=[], rects=[]; let cur=null, x=0, y=0;
+  const seg=(M,n)=>Math.max(4,Math.min(64,Math.ceil(Math.sqrt(M/(4*FLAT_TOL)*n))));
+  lines.forEach((line,li)=>{
+    if(!line.trim()) return;
+    const w=font.getAdvanceWidth(line,size), x0=al==='left'?0:al==='right'?-w:-w/2, base=li*step;
+    for(const c of font.getPath(line,x0,base,size).commands){
+      if(c.type==='M'){ if(cur&&cur.length>2) polys.push(cur); cur=[[c.x,-c.y]]; }
+      else if(c.type==='L') cur.push([c.x,-c.y]);
+      else if(c.type==='Q'){ const N=seg(Math.hypot(x-2*c.x1+c.x,y-2*c.y1+c.y),1); for(let i=1;i<=N;i++){ const u=i/N, v=1-u; cur.push([v*v*x+2*v*u*c.x1+u*u*c.x, -(v*v*y+2*v*u*c.y1+u*u*c.y)]); } }
+      else if(c.type==='C'){ const N=seg(Math.max(Math.hypot(x-2*c.x1+c.x2,y-2*c.y1+c.y2),Math.hypot(c.x1-2*c.x2+c.x,c.y1-2*c.y2+c.y)),3); for(let i=1;i<=N;i++){ const u=i/N, v=1-u; cur.push([v*v*v*x+3*v*v*u*c.x1+3*v*u*u*c.x2+u*u*u*c.x, -(v*v*v*y+3*v*v*u*c.y1+3*v*u*u*c.y2+u*u*u*c.y)]); } }
+      if(c.x!==undefined){ x=c.x; y=c.y; }
+    }
+    if(cur&&cur.length>2) polys.push(cur); cur=null;
+    if(text.st){ const yc=-base+size*.3, t=Math.max(size*.06,.4); rects.push([[x0,yc-t/2],[x0+w,yc-t/2],[x0+w,yc+t/2],[x0,yc+t/2]]); }
+  });
   if(!polys.length) return null;
-  const out=cleanPolys(polys,'NonZero'); return out.length?centered(out).polys:null;
+  /* le trait du barré est fondu au texte par une union à part : sa rotation n'est pas celle des contours de la police */
+  const cs=new CrossSection(polys,'NonZero'); let r=cs;
+  if(rects.length){ const rc=new CrossSection(rects,'NonZero'); r=CrossSection.union([cs,rc]); cs.delete(); rc.delete(); }
+  const out=r.toPolygons().map(G.dedupe).filter(c=>c.length>2); r.delete();
+  return out.length?centered(out).polys:null;
 }
+const newTextSpec=str=>({str, font:'builtin', size:20, lh:100, al:'center', st:false});
 function addText(){
   if(!FONTS.has('builtin')){ toast("Le module de texte n'a pas pu être chargé. Vérifie la connexion puis recharge."); return; }
-  const text={str:'Texte', font:'builtin', size:20}, src=textPolys(text.str,text.font,text.size);
+  const text=newTextSpec('Texte'), src=textPolys(text);
   const prof={...PROF0, src, h:5, text}, base=profBase(prof); if(!base) return;
   pushUndo();
   const o=newObj(base,label('Texte'),{kind:'profile',prof}); o.pos=[S.plate[0]/2,S.plate[1]/2,o.size[2]/2];
@@ -1965,8 +2201,9 @@ function addText(){
 }
 function setText(o, patch){
   const text={...o.prof.text,...patch}; if(!text.str.trim()) return false;
-  if(!FONTS.has(text.font)){ toast("Cette police n'est plus chargée : choisis-en une autre ou recharge-la pour modifier le texte."); return false; }
-  let src; try{ src=textPolys(text.str,text.font,text.size); }catch(e){ console.error(e); src=null; }
+  if(patch.font&&!patch.vx) delete text.vx;   /* autre police ou autre style : on repart de ses valeurs */
+  if(!FONTS.has(fontKey(text))){ toast("Cette police n'est pas disponible sur ce PC : choisis-en une autre pour modifier le texte."); return false; }
+  let src; try{ src=textPolys(text); }catch(e){ console.error(e); src=null; }
   if(!src){ toast("Cette police ne sait pas dessiner ce texte."); return false; }
   return applyProf(o,{...o.prof, src, text});
 }
@@ -2009,28 +2246,126 @@ async function importSVG(files){
   else if(ids.length>1) toast(T('{0} SVG importés.',ids.length));
   else if(ids.length) toast(real ? 'SVG importé à sa taille réelle.' : 'SVG importé à 100 mm de large : ajuste la taille au besoin.');
 }
-function fillFonts(cur){
-  const sel=$('t-font'); sel.innerHTML='';
-  for(const [id,f] of FONTS) sel.add(new Option(f.label,id));
-  for(const lf of localFonts){ const id='local:'+lf.postscriptName; if(!FONTS.has(id)) sel.add(new Option(lf.fullName,id)); }
-  if(cur && ![...sel.options].some(o=>o.value===cur)){ const o=new Option(T('Police non chargée'),cur); o.disabled=true; sel.add(o); }
-  if(cur) sel.value=cur;
+/* ---------- sélecteur de police : familles, aperçu, récentes ---------- */
+const FP_KEY='3di-fonts-recent';
+let fpRecent=[]; try{ fpRecent=JSON.parse(localStorage.getItem(FP_KEY)||'[]').filter(x=>typeof x==='string'); }catch(e){}
+const fpSym=/wingdings|webdings|symbol|marlett|dingbats|ornament|holomdl|mdl2|fluent|emoji|icons?$|bookshelf|specialty/i;
+const fpCss=name=>name===BUILTIN_FAM?'"3DI Inter"':fpSym.test(name)?'var(--font-ui)':'"'+name.replace(/["\\]/g,'')+'"';
+const curText=()=>{ const o=selected()[0]; return o&&o.prof&&o.prof.text||null; };
+const curFace=()=>{ const t=curText(); return t&&FACES.get(t.font)||null; };
+const fpAll=()=>[...FAMS.values()].sort((a,b)=>(a.name===BUILTIN_FAM?-1:b.name===BUILTIN_FAM?1:0)||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+function fontPopFill(){
+  const list=$('fp-list'); if(!list) return;
+  const q=$('fp-q').value.trim().toLowerCase(), cf=curFace(), cur=cf&&cf.family;
+  const frag=document.createDocumentFragment();
+  const item=(fam,tag)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=fam.name; b.style.fontFamily=fpCss(fam.name)+',var(--font-ui)'; b.dataset.fam=fam.name; b.setAttribute('role','option');
+    b.setAttribute('aria-selected',fam.name===cur); if(tag) b.dataset.tag=tag; return b; };
+  const sec=t=>{ const d=document.createElement('div'); d.className='fsep'; d.textContent=T(t); return d; };
+  const all=fpAll();
+  const rec=q?[]:fpRecent.map(n=>FAMS.get(n)).filter(Boolean);
+  if(rec.length){ frag.append(sec('Récentes')); rec.forEach(f=>frag.append(item(f,'r'))); frag.append(document.createElement('hr')); }
+  const at=f=>f.name.toLowerCase().indexOf(q), shown=q?all.filter(f=>at(f)>=0).sort((a,b)=>(at(a)>0)-(at(b)>0)):all;   /* d'abord celles qui commencent par la recherche */
+  if(!shown.length){ const d=document.createElement('div'); d.className='fsep'; d.textContent=T('Aucune police trouvée'); frag.append(d); }
+  else{ if(rec.length) frag.append(sec('Toutes les polices')); shown.forEach(f=>frag.append(item(f))); }
+  list.textContent=''; list.append(frag);
 }
-async function ensureFont(id){
-  if(FONTS.has(id)) return true;
-  const lf=localFonts.find(f=>'local:'+f.postscriptName===id); if(!lf) return false;
-  try{ const font=opentype.parse(await (await lf.blob()).arrayBuffer()); FONTS.set(id,{label:lf.fullName,font}); return true; }
-  catch(e){ console.error(e); toast("Cette police n'est pas lisible ici (format non pris en charge)."); return false; }
+/* à l'ouverture, la liste repart de la police choisie (et non du haut) */
+function fontPopOpen(){
+  $('fp-q').value=''; fontPopFill();
+  const sel=$('fp-list').querySelector('button[aria-selected="true"]:not([data-tag])');
+  if(sel) sel.scrollIntoView({block:'center'}); else $('fp-list').scrollTop=0;
+  $('fp-q').focus({preventScroll:true});
 }
-async function loadLocalFonts(){
-  if(!window.queryLocalFonts){ toast("Ce navigateur ne donne pas accès aux polices du PC. Charge un fichier de police à la place."); return; }
-  try{ localFonts=(await window.queryLocalFonts()).sort((a,b)=>a.fullName.localeCompare(b.fullName)); const o=selected()[0]; fillFonts(o&&o.prof&&o.prof.text?o.prof.text.font:null); toast(T('{0} polices du PC disponibles dans la liste.',localFonts.length)); }
-  catch(e){ console.error(e); toast("Accès aux polices du PC refusé ou indisponible dans cette fenêtre. Charge un fichier de police à la place."); }
+function pickFamily(name){
+  const fam=FAMS.get(name); if(!fam) return;
+  (async()=>{
+    const from=curFace(); let face=null;
+    while(FAMS.get(name)){ const f=pickFace(FAMS.get(name),from); if(await ensureFont(f.id)){ face=f; break; } }
+    if(!face) return;
+    closePops(); $('t-font').focus();
+    fpRecent=[name,...fpRecent.filter(n=>n!==name)].slice(0,6); try{ localStorage.setItem(FP_KEY,JSON.stringify(fpRecent)); }catch(e){}
+    editOne(o=>setText(o,{font:face.id}));
+  })();
 }
-async function loadFontFile(file){
-  try{ const font=opentype.parse(await file.arrayBuffer()), id='file:'+file.name; FONTS.set(id,{label:file.name.replace(/\.\w+$/,''),font});
-    const o=selected()[0]; if(o&&o.prof&&o.prof.text){ pushUndo(); setText(o,{font:id}); refresh(); } else fillFonts(null); }
-  catch(e){ console.error(e); toast("Ce fichier de police n'est pas lisible (formats acceptés : TTF, OTF, WOFF)."); }
+/* flèches haut/bas : on parcourt les familles une à une et le texte du plateau change en direct (une seule étape d'annulation) */
+let fpLive=false, fpTok=0, fpT=0;
+function fpCommit(){ clearTimeout(fpT); fpT=setTimeout(()=>{ if(!fpLive) return; fpLive=false;
+  const f=curFace(); if(f){ fpRecent=[f.family,...fpRecent.filter(n=>n!==f.family)].slice(0,6); try{ localStorage.setItem(FP_KEY,JSON.stringify(fpRecent)); }catch(e){} }
+  refresh(); },500); }
+async function stepFont(dir){
+  const o=selected()[0], cf=curFace(); if(!o||!o.prof||!o.prof.text) return;
+  const lst=$('fp-list'), open=openPop&&openPop.id==='pop-font';
+  const order=open?[...lst.querySelectorAll('button[data-fam]:not([data-tag])')].map(b=>b.dataset.fam):fpAll().map(f=>f.name);
+  if(!order.length) return;
+  const tok=++fpTok; let pos=cf?order.indexOf(cf.family):-1, face=null, name='';
+  while(order.length){   /* les polices illisibles sont écartées au passage */
+    pos=pos<0?(dir>0?0:order.length-1):(pos+dir+order.length)%order.length; name=order[pos];
+    const fam=FAMS.get(name); if(!fam){ order.splice(pos,1); if(dir>0) pos--; continue; }
+    const f=pickFace(fam,cf), ok=await ensureFont(f.id); if(tok!==fpTok) return;
+    if(ok){ face=f; break; } order.splice(pos,1); if(dir>0) pos--;
+  }
+  if(face) fpShow(o,face,name);
+}
+/* applique une police en direct ; l'annulation et les récentes sont enregistrées une fois la frappe finie */
+function fpShow(o,face,name){
+  const lst=$('fp-list'), open=openPop&&openPop.id==='pop-font';
+  if(!fpLive){ pushUndo(); fpLive=true; }
+  if(!setText(o,{font:face.id})) return;
+  syncMeshes(); fontUI(o.prof.text);
+  if(open) for(const b of lst.querySelectorAll('button[data-fam]')){ const on=b.dataset.fam===name; b.setAttribute('aria-selected',on); if(on&&!b.dataset.tag) b.scrollIntoView({block:'nearest'}); }
+  fpCommit();
+}
+/* champ fermé : quelques lettres à la suite vont droit à la première police qui commence ainsi, comme dans une liste du navigateur */
+const fpNorm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let fpBuf='', fpBufT=0;
+async function fpType(e){
+  if(e.key.length!==1||e.ctrlKey||e.metaKey||e.altKey||(e.key===' '&&!fpBuf)) return;
+  e.preventDefault(); e.stopPropagation(); fpBuf+=fpNorm(e.key); clearTimeout(fpBufT); fpBufT=setTimeout(()=>{ fpBuf=''; },1200);
+  const o=selected()[0], cf=curFace(), tok=++fpTok; if(!o||!o.prof||!o.prof.text) return;
+  for(const fam of fpAll().filter(f=>fpNorm(f.name).startsWith(fpBuf))){ if(cf&&fam.name===cf.family) return; const f=pickFace(fam,cf), ok=await ensureFont(f.id); if(tok!==fpTok||selected()[0]!==o) return; if(ok){ fpShow(o,f,fam.name); fpCommit(); return; } }
+}
+const fpArrows=e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); e.stopPropagation(); stepFont(e.key==='ArrowDown'?1:-1); return true; } return false; };
+function pickFaceId(id){ ensureFont(id).then(ok=>{ if(ok) editOne(o=>setText(o,{font:id})); else updateInspector(); }); }
+function fontUI(t){
+  const f=FACES.get(t.font), b=$('t-font');
+  b.textContent=f?f.family:T('Police non chargée'); b.style.fontFamily=f?fpCss(f.family)+',var(--font-ui)':''; b.disabled=!f&&FAMS.size===0;
+  const st=$('t-style'); st.textContent='';
+  const fam=f&&FAMS.get(f.family);
+  if(fam){ for(const x of fam.faces) st.add(new Option(x.style,x.id)); st.value=f.id; }
+  st.disabled=!fam||fam.faces.length<2;
+  const flip=(btn,key,want)=>{ const g=f&&FAMS.get(f.family).faces.find(x=>x.base===f.base&&x.bold===(key==='bold'?want:f.bold)&&x.ital===(key==='ital'?want:f.ital)); btn.disabled=!g; btn._to=g&&g.id; };
+  if(t.vx){ const c=new Option(T('Personnalisé'),''); c.disabled=true; st.add(c,0); st.value=''; }   /* réglage libre : ce n'est plus un des styles nommés, en choisir un y revient */
+  const bold=!!(f&&f.bold&&!(t.vx&&t.vx.wght!==undefined));
+  $('t-b').setAttribute('aria-pressed',bold); flip($('t-b'),'bold',!bold);
+  if(!$('t-b')._to&&!bold&&VAR.has(t.font)){ const g=fam.faces.find(x=>x.bold&&x.ital===f.ital); $('t-b').disabled=!g; $('t-b')._to=g&&g.id; }
+  $('t-i').setAttribute('aria-pressed',!!(f&&f.ital)); flip($('t-i'),'ital',!(f&&f.ital));
+  $('t-s').setAttribute('aria-pressed',!!t.st);
+  for(const a of $('t-al').children) a.setAttribute('aria-pressed',a.dataset.a===(t.al||'center'));
+  if(document.activeElement!==$('t-lh')) $('t-lh').value=fmt(t.lh>0?t.lh:100);
+  varUI(t);
+  if(f&&!FONTS.has(fontKey(t))) ensureFont(f.id,t.vx).then(ok=>{ if(ok&&curText()===t) varUI(t); });
+}
+/* graisse, largeur et inclinaison : seulement si la police choisie est variable */
+function varUI(t){
+  const r=VAR.get(t.font);
+  for(const row of $('t-vars').children){ const a=r&&r.v.axes.find(x=>x.tag===row.dataset.ax&&x.max>x.min); row.hidden=!a; if(!a) continue;
+    const [s,n]=row.querySelectorAll('input'), v=t.vx&&t.vx[a.tag]!==undefined?t.vx[a.tag]:r.at[a.tag]; s.min=a.min; s.max=a.max; s.step=a.max-a.min>20?1:.1; s.value=v; s.style.setProperty('--t',(v-a.min)/(a.max-a.min)); if(document.activeElement!==n) n.value=fmtN(v); }
+  $('t-vars').hidden=[...$('t-vars').children].every(x=>x.hidden);
+}
+const fmtN=v=>String(Math.round(v*10)/10).replace('.',S.lang==='fr'?',':'.');
+initFonts();
+async function ensureFont(id,vx){
+  const key=fontKey({font:id,vx}); if(FONTS.has(key)) return true;
+  const f=FACES.get(id); if(!f||!f.lf) return false;
+  try{
+    let r=VAR.get(id), font=null;
+    if(!r){ const buf=await (await f.lf.blob()).arrayBuffer(); let v=null; try{ v=VF&&VF.info(buf); }catch(e){ console.error(e); }
+      if(v){ r={buf,v,at:VF.styleAt(v,f.style,f.family)}; VAR.set(id,r); } else font=opentype.parse(buf); }
+    if(r) try{ font=await VF.open(r.buf,r.v,{...r.at,...vx}); }catch(e){ console.error(e); VAR.delete(id); font=opentype.parse(r.buf); }
+    FONTS.set(key,{label:f.family,font});
+    const free=[...FONTS.keys()].filter(k=>k.includes('@{')); if(free.length>VAR_KEEP) FONTS.delete(free[0]);
+    return true; }
+  catch(e){ dropFace(id); return false; }
 }
 
 let saveT;
@@ -2481,7 +2816,8 @@ function placeAlignDots(){
 function frame(){
   requestAnimationFrame(frame);
   const homeSpin=!$('home').hidden && !HOME_REDUCED;
-  if(!dirty && !homeSpin) return; dirty=false;
+  if(!dirty && !homeSpin && !LIVE.flash.size) return; dirty=false;
+  if(LIVE.flash.size) liveFlash(performance.now());
   if(homeSpin){
     const off=camera.position.clone().sub(controls.target), r=off.length(), el=Math.asin(Math.max(-1,Math.min(1,off.z/r))), az=Math.atan2(off.y,off.x)+.0013;
     camera.position.set(controls.target.x+r*Math.cos(el)*Math.cos(az), controls.target.y+r*Math.cos(el)*Math.sin(az), controls.target.z+r*Math.sin(el));
@@ -2778,7 +3114,15 @@ canvas.addEventListener('pointermove',ev=>{
   }
   const p=new THREE.Vector3(); if(!ray.ray.intersectPlane(drag.plane,p)) return;
   let dl=[snapv(p.x-drag.p0.x), snapv(p.y-drag.p0.y)]; const dz=snapv(p.z-drag.p0.z);
+  /* Maj enfoncée : le déplacement reste sur sa ligne (X ou Y, selon le sens pris au moment où Maj est pressée) ; relâcher Maj libère */
+  let ax=-1;
+  if(drag.mode==='move'){
+    if(!ev.shiftKey) drag.ax=-1;
+    else{ if(drag.ax===undefined||drag.ax<0) drag.ax=Math.hypot(dl[0],dl[1])<1?-1:(Math.abs(dl[0])>=Math.abs(dl[1])?0:1); ax=drag.ax; }
+    if(ev.shiftKey&&ax<0) dl=[0,0]; else if(ax>=0) dl[1-ax]=0;
+  }
   if(drag.mode==='move' && S.magnet && !ev.altKey) dl=magnetApply(drag,dl); else guides.visible=false;
+  if(ax>=0) dl[1-ax]=0;
   for(const o of selected()){ const a=drag.orig.get(o.id); if(drag.mode==='move'){ o.pos[0]=a[0]+dl[0]; o.pos[1]=a[1]+dl[1]; } else o.pos[2]=a[2]+dz; }
   syncMeshes(); updateInspector();
   if(drag.mode==='lift'){ const o=selected()[0]; if(o) showTip(ev,'Z '+fmt(boxOf(o).min[2])+' '+S.unit); }
@@ -2838,6 +3182,10 @@ canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointerca
 
 /* ---------- langues : le français sert de clé, l'anglais est une table ---------- */
 const EN={
+  'Mode lumière':'Light mode','Boîte à lumière':'Light box','Un message projeté sur le mur':'A message projected on the wall','Allumer la boîte et vérifier que le spot rentre':'Light the box and check that the spotlight fits','Boîte créée. Le mode lumière est en bas à droite.':'Box created. Light mode is at the bottom right.','Module Lumière indisponible.':'Light module unavailable.','Essai enregistré.':'Test pieces saved.',
+  'Claude travaille sur le projet':'Claude is working on the project','Reprendre la main (Échap)':'Take back control (Esc)',
+  'Claude peut modifier ce projet en direct : il se met à jour tout seul':'Claude can edit this project live: it updates by itself',
+  'Mise à jour {0}':'Update {0}',
   "Enregistré à l'instant":'Saved just now','Enregistré il y a {0} min':'Saved {0} min ago','Enregistré il y a {0} h':'Saved {0} h ago',
   'Ajouter un jeu autour de la pièce':'Add clearance around the part',
   'Mesures libres. Clique pour revenir à la taille standard.':'Free measurements. Click to go back to the standard size.','Angles libres : un arrondi par angle. Clique pour les relier.':'Corners unlinked: one radius per corner. Click to link them.',
@@ -2910,7 +3258,7 @@ const EN={
   "Vue d'origine":'Home view','Cadrer la sélection (F)':'Fit selection (F)','Zoom avant':'Zoom in','Zoom arrière':'Zoom out',
   'Mode de navigation : souris ou trackpad':'Navigation mode: mouse or trackpad','Aide à la navigation':'Navigation help','Replier le panneau':'Collapse panel',
   'Plein':'Solid','Vide':'Hole',"Plein ou vide : un vide creuse les pièces qu'il traverse":'Solid or hole: a hole cuts the parts it passes through','Garder la couleur de chaque pièce':'Keep each part\'s colour','Texte':'Text','Police':'Font','Taille':'Size',
-  'Polices du PC':'System fonts','Fichier de police':'Font file','Arrondi côté':'Side rounding','Arrondi haut':'Top rounding','Arrondi bas':'Bottom rounding',
+  'Interligne (%)':'Line height (%)','Graisse':'Weight','Largeur des lettres':'Letter width','Inclinaison':'Slant','Inclinaison des lettres':'Letter slant','Épaisseur des lettres : cette police est variable, toutes les valeurs sont possibles':'Letter thickness: this is a variable font, any value is possible','Hauteur de ligne en pourcentage (100 = normale)':'Line height as a percentage (100 = normal)','Texte (Entrée pour aller à la ligne)':'Text (Enter for a new line)','Style de la police':'Font style','Gras':'Bold','Italique':'Italic','Barré':'Strikethrough','Aligner à gauche':'Align left','Centrer':'Centre','Aligner à droite':'Align right','Chercher une police':'Search fonts','Récentes':'Recent','Toutes les polices':'All fonts','Aucune police trouvée':'No font found','Arrondi côté':'Side rounding','Arrondi haut':'Top rounding','Arrondi bas':'Bottom rounding',
   'Arrondi':'Rounded','Chanfrein':'Chamfer','Contour':'Outline','Coque':'Shell',
   'Rayon des arrondis de côté du profil':'Side rounding radius of the profile',"Rayon de l'arête du dessus":'Top edge radius',"Rayon de l'arête du dessous":'Bottom edge radius',
   'Épaisseur du pourtour, percé de part en part (0 = plein)':'Outline thickness, cut all the way through (0 = solid)',
@@ -2976,9 +3324,6 @@ const EN={
   "Ce SVG n'a pas pu être converti en volume.":'This SVG could not be turned into a solid.','SVG importé à sa taille réelle.':'SVG imported at its real size.',
   'SVG importé à 100 mm de large : ajuste la taille au besoin.':'SVG imported 100 mm wide: resize as needed.',
   "Cette police n'est pas lisible ici (format non pris en charge).":'This font cannot be read here (unsupported format).',
-  "Ce navigateur ne donne pas accès aux polices du PC. Charge un fichier de police à la place.":'This browser gives no access to system fonts. Load a font file instead.',
-  '{0} polices du PC disponibles dans la liste.':'{0} system fonts available in the list.',
-  "Accès aux polices du PC refusé ou indisponible dans cette fenêtre. Charge un fichier de police à la place.":'Access to system fonts was denied or is unavailable in this window. Load a font file instead.',
   "Ce fichier de police n'est pas lisible (formats acceptés : TTF, OTF, WOFF).":'This font file cannot be read (accepted formats: TTF, OTF, WOFF).',
   'Scène vidée. Annuler pour la retrouver.':'Scene cleared. Undo to get it back.','Ce réglage ne laisse plus de matière.':'This setting leaves no material.',
   'Dépose un fichier .stl, .svg ou un projet 3DI.':'Drop an .stl, .svg or 3DI project file.','Objets copiés : {0}.':'{0} objects copied.','Police non chargée':'Font not loaded',
@@ -2995,12 +3340,14 @@ const ICON={
   open:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   save:'M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 3v5h7V3 M7 21v-7h10v7',
   auto:'M3 12a9 9 0 1 0 3-6.700 M3 4v5h5 M12 8v4l3 2',
+  live:'M11 3l1.9 5.600L18.500 10.500l-5.600 1.900L11 18l-1.900-5.600L3.500 10.500l5.600-1.900z M19 15l.8 2.200L22 18l-2.200.8L19 21l-.8-2.200L16 18l2.200-.8z',
   undo:'M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3', redo:'M15 14l5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3',
   copy:'M9 9h11v11H9z M5 15H4V4h11v1', paste:'M9 3h6v4H9z M9 5H5v16h14V5h-4',
   dup:'M8 8h12v12H8z M4 16V4h12 M14 11v6 M11 14h6', del:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
   group:'M3 3h18v18H3z M7 7h4v4H7z M13 13h4v4h-4z', fuse:'M3 9h8V3h10v12h-8v6H3z', ungroup:'M3 11h8v10H3z M13 3h8v10h-8z',
   matte:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', gloss:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M7.5 11a5 5 0 0 1 3.5-4.5 M8 14.5v.01',
   cup:'M4 4v15h16V4 M8 4v11h8V4', tube:'M4 4h16v16H4z M8 8h8v8H8z',
+  alL:'M4 6h16 M4 10h10 M4 14h16 M4 18h10', alC:'M4 6h16 M7 10h10 M4 14h16 M7 18h10', alR:'M4 6h16 M10 10h10 M4 14h16 M10 18h10',
   align:'M4 3v18 M8 6h11v4H8z M8 14h6v4H8z', mirror:'M12 3v18 M9 7l-6 5 6 5z M15 7l6 5-6 5z',
   dims:'M4 20V8l8-4 8 4v12 M4 8l8 4 8-4 M12 12v9', move:'M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3', rotate:'M20 12a8 8 0 1 1-2.900-6.200 M20 4v5h-5',
   sym:'M12 3v18 M3 12h18 M5.500 5.500l13 13 M18.500 5.500l-13 13',
@@ -3009,6 +3356,7 @@ const ICON={
   plus:'M12 5v14 M5 12h14', minus:'M5 12h14',
   lock:'M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3', unlock:'M6 11h12v9H6z M8 11V8a4 4 0 0 1 7.500-1.500',
   note:'M4 5h16v11H11l-4 4v-4H4z M8 9h8 M8 12h5',
+  bulb:'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z',
   hlen:'M12 3v18 M8 7l4-4 4 4 M8 17l4 4 4-4',
   hd:'M9 3v18 M15 3v18 M4 12h5 M15 12h5 M6.500 9.500L4 12l2.500 2.500 M17.500 9.500L20 12l-2.500 2.500',
   hhd:'M3 5h18v5H3z M9 10v10 M15 10v10 M3 14h4 M17 14h4',
@@ -3060,6 +3408,7 @@ function applyLang(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-t]').forEach(el=>{ el.textContent=T(el.dataset.t); });
   document.querySelectorAll('[data-tt]').forEach(el=>{ const t=T(el.dataset.tt); el.title=t; el.setAttribute('aria-label',t); });
+  $('fp-q').placeholder=T('Chercher une police');
   $('b-lang').innerHTML=flagsHTML();
   if($('h-lang')) $('h-lang').innerHTML=flagsHTML();
   const ps=$('p-printer'), pv=ps.value||'0'; ps.innerHTML='';
@@ -3177,7 +3526,7 @@ function updateInspector(){
     if(o.kind==='hw'){ $('h-size').value=o.hw.size; $('h-size').disabled=!!o.hw.c; $('h-jeu').value=fmt(o.hw.j); { const ins=o.hw.type==='ins'; $('h-jon').checked=!ins&&!o.hw.jOff; $('h-jon').disabled=ins; $('h-jeu').disabled=ins||!!o.hw.jOff; } $('h-len').value=fmt(o.hw.L); hwCustomUI(o.hw); }
     if(pf){
       $('prof-text').hidden=!pf.text; fillGen(pf.gen);
-      if(pf.text){ if(document.activeElement!==$('t-str')) $('t-str').value=pf.text.str; $('t-size').value=fmt(pf.text.size); fillFonts(pf.text.font); }
+      if(pf.text){ if(document.activeElement!==$('t-str')) $('t-str').value=pf.text.str; $('t-size').value=fmt(pf.text.size); fontUI(pf.text); }
       for(const k of SLIDERS) showParam(k,o,pf[k]||0);
       for(const b of $('f-style-seg').children) b.setAttribute('aria-pressed',b.dataset.v===pf.style);
       $('row-r').hidden=!hasCorners(pf)||!!(pf.gen&&pf.gen.k==='grid'); rcUI(o,pf);
@@ -3204,7 +3553,7 @@ function updateInspector(){
   $('b-paste').disabled=!clip.length;
   $('l-stl').textContent=T(n?'STL de la sélection':'STL de toute la scène');
 }
-function refresh(){ syncMeshes(); updateInspector(); symUI(); autosave(); if(openPop&&openPop.id==='pop-repeat') previewRepeat(); }
+function refresh(){ syncMeshes(); updateInspector(); symUI(); lightUI(); autosave(); if(openPop&&openPop.id==='pop-repeat') previewRepeat(); }
 function editOne(fn){ const o=selected()[0]; if(!o) return; pushUndo(); fn(o); refresh(); }
 function editSel(fn){ const list=selected(); if(!list.length) return; pushUndo(); list.forEach(fn); refresh(); }
 
@@ -3356,9 +3705,23 @@ for(const b of $('f-style-seg').children) b.onclick=()=>editOne(o=>applyProf(o,{
   ts.addEventListener('input',liveTs);
   ts.addEventListener('change',()=>{ liveTs.flush(); live=false; refresh(); }); }
 $('t-size').addEventListener('change',e=>{ const v=num(e.target.value); if(v===null||v<=0){ updateInspector(); return; } editOne(o=>setText(o,{size:v*U()})); });
-$('t-font').onchange=async e=>{ const id=e.target.value; if(await ensureFont(id)) editOne(o=>setText(o,{font:id})); else updateInspector(); };
-$('t-local').onclick=loadLocalFonts; $('t-file').onclick=()=>$('in-font').click();
-$('in-font').onchange=e=>{ if(e.target.files[0]) loadFontFile(e.target.files[0]); e.target.value=''; };
+$('t-lh').addEventListener('change',e=>{ const v=num(e.target.value); if(v===null||v<=0||v>1000){ updateInspector(); return; } editOne(o=>setText(o,{lh:v})); });
+$('t-style').onchange=e=>pickFaceId(e.target.value);
+/* axes d'une police variable : le texte suit le curseur en direct, une seule étape d'annulation */
+for(const row of $('t-vars').children){ const ax=row.dataset.ax, [s,n]=row.querySelectorAll('input'); let live=null, tok=0;
+  const go=async(v,end)=>{ const o=selected()[0], t=o&&o.prof&&o.prof.text, r=t&&VAR.get(t.font); if(!r) return; const a=r.v.axes.find(x=>x.tag===ax);
+    v=Math.max(a.min,Math.min(a.max,v)); const vx={...t.vx,[ax]:v}, k=++tok, ok=await ensureFont(t.font,vx); if(k!==tok||selected()[0]!==o||!ok) return;
+    if(live!==o){ pushUndo(); live=o; } if(setText(o,{vx})) syncMeshes(); varUI(o.prof.text); if(end){ live=null; refresh(); } };
+  const slide=perFrame(()=>go(+s.value)); s.addEventListener('input',slide); s.addEventListener('change',()=>go(+s.value,true));
+  n.addEventListener('change',()=>{ const v=num(n.value); if(v===null) updateInspector(); else go(v,true); }); }
+$('t-b').onclick=$('t-i').onclick=e=>{ const id=e.currentTarget._to; if(id) pickFaceId(id); };
+$('t-s').onclick=()=>editOne(o=>setText(o,{st:!o.prof.text.st}));
+for(const a of $('t-al').children) a.onclick=()=>editOne(o=>setText(o,{al:a.dataset.a}));
+$('fp-q').addEventListener('input',fontPopFill);
+$('fp-q').addEventListener('keydown',e=>{ if(fpArrows(e)) return; if(e.key==='Escape'){ closePops(); $('t-font').focus(); e.stopPropagation(); } else if(e.key==='Enter'){ const cf=curFace(), bs=[...$('fp-list').querySelectorAll('button[data-fam]:not([data-tag])')];
+  if(cf&&bs.some(b=>b.dataset.fam===cf.family)){ closePops(); $('t-font').focus(); } else if(bs[0]) pickFamily(bs[0].dataset.fam); e.stopPropagation(); } });
+$('t-font').addEventListener('keydown',e=>{ if(!fpArrows(e)) fpType(e); });
+$('fp-list').addEventListener('click',e=>{ const b=e.target.closest('button[data-fam]'); if(b) pickFamily(b.dataset.fam); });
 function bindDim(id,k){
   $(id).addEventListener('change',e=>{ const v=num(e.target.value); if(v===null||v<=0){ updateInspector(); return; }
     editOne(o=>{ const bottom=boxOf(o).min[2], nv=v*U();
@@ -3537,6 +3900,7 @@ function closePops(){ if(!openPop) return; openPop.hidden=true; openPop=null; cl
 function togglePop(btn){
   const p=$(btn.dataset.pop), was=openPop===p; closePops(); if(was) return;
   p.hidden=false; openPop=p; btn.setAttribute('aria-expanded','true'); draw();
+  if(p.id==='pop-font') fontPopOpen();
   const r=btn.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
   p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
   p.style.top=(r.bottom+6+h>innerHeight ? Math.max(8,r.top-h-6) : r.bottom+6)+'px';
@@ -3594,7 +3958,7 @@ function openCtx(ev){
 const makeShape=k=>()=>{ const sh=SHAPES[k]; return newObj(sh.base,label(sh.name),sh.prof?{kind:'profile',prof:sh.prof}:sh.shp?{shp:{...sh.shp}}:sh.smooth?{smooth:1}:{}); };
 const makeText=()=>{
   if(!FONTS.has('builtin')){ toast("Le module de texte n'a pas pu être chargé. Vérifie la connexion puis recharge."); return null; }
-  const text={str:T('Texte'),font:'builtin',size:20}, prof={...PROF0,src:textPolys(text.str,text.font,text.size),h:5,text}, base=profBase(prof);
+  const text=newTextSpec(T('Texte')), prof={...PROF0,src:textPolys(text),h:5,text}, base=profBase(prof);
   return base?newObj(base,label('Texte'),{kind:'profile',prof}):null;
 };
 const makeHW=type=>()=>{
@@ -3700,7 +4064,7 @@ view.addEventListener('drop',e=>{ e.preventDefault(); view.classList.remove('ove
 $('b-home').onclick=()=>homeView(); $('b-fit').onclick=fitView; $('b-zin').onclick=()=>nav.zoom(.8); $('b-zout').onclick=()=>nav.zoom(1.25);
 $('b-lang').onclick=()=>{ S.lang=S.lang==='fr'?'en':'fr'; store('3di-lang',S.lang); applyLang(); };
 if($('h-lang')) $('h-lang').onclick=$('b-lang').onclick;
-$('b-contact').onclick=openContact; $('ct-cancel').onclick=()=>$('dlg-contact').close(); $('ct-add').onclick=()=>$('in-attach').click();
+$('b-light').onclick=()=>openLight(); $('b-contact').onclick=openContact; $('ct-cancel').onclick=()=>$('dlg-contact').close(); $('ct-add').onclick=()=>$('in-attach').click();
 $('in-attach').onchange=e=>{ ctAdd([...e.target.files]); e.target.value=''; };
 $('ct-form').addEventListener('submit',e=>{ e.preventDefault(); sendContact(); });
 $('dlg-contact').addEventListener('keydown',e=>e.stopPropagation());   /* les raccourcis de la scène ne s'appliquent pas pendant la saisie */
@@ -3709,7 +4073,7 @@ let clip=[];
 let toastT; function toast(msg){ const t=$('toast'); t.textContent=T(msg); t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,3600); }
 
 addEventListener('keydown',ev=>{
-  if(/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)){ if(ev.key==='Enter') ev.target.blur(); return; }
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)){ if(ev.key==='Enter'&&ev.target.id!=='t-str') ev.target.blur(); return; }
   const mod=ev.ctrlKey||ev.metaKey, k=ev.key.toLowerCase(); let done=true;
   if(mod&&k==='s') saveProject(ev.shiftKey);
   else if(DESK&&mod&&k==='o') openDialog();
@@ -3749,7 +4113,7 @@ addEventListener('keydown',ev=>{
   const g=newObj(SHAPES.gear.base,'Engrenage (exemple)',{color:COLORS[2][1],kind:'profile',prof:SHAPES.gear.prof}); g.pos=[cx+64,cy+22,4]; S.count['Engrenage']=1;
   const st=newObj(SHAPES.star.base,'Étoile (exemple)',{color:COLORS[6][1],kind:'profile',prof:{...SHAPES.star.prof,rt:1.2}}); st.size=[36,36,9]; st.pos=[cx+64,cy-34,4.5]; settle(st); S.count['Étoile']=1;
   S.objs.push(a,b,c,g,st);
-  if(FONTS.has('builtin')){ const text={str:'3DI',font:'builtin',size:28}, prof={...PROF0,src:textPolys('3DI','builtin',28),h:7,rt:1,text};
+  if(FONTS.has('builtin')){ const text={...newTextSpec('3DI'),size:28}, prof={...PROF0,src:textPolys(text),h:7,rt:1,text};
     const t=newObj(profBase(prof),'Texte (exemple)',{kind:'profile',prof,color:COLORS[5][1]}); t.pos=[cx,cy-62,3.5]; S.objs.push(t); S.count['Texte']=1; }
 })();
 /* les boîtes et cylindres d'anciennes scènes deviennent des profils, pour accepter les arrondis */
@@ -3770,6 +4134,11 @@ readTheme(); applyLang(); homeView(); $('p-grid').value=/^#[0-9a-f]{6}$/i.test(t
 DOC.dirty=false;   /* la scène d'exemple et les réglages de départ ne comptent pas comme une modification */
 try{ const j=stored(DESK?'3di-recover':'3di-autosave'); if(j){ const d=JSON.parse(j); if(d.objs&&d.objs.length){ deserialize(d); upgradeOld(); if(DESK){ DOC.dirty=true; setTimeout(()=>toast('Session précédente restaurée (non enregistrée).'),600); } } } }catch(e){ console.error(e); }
 refresh(); frame();
+if(DESK&&DESK.liveWatch){
+  $('b-live').hidden=false; $('cl-free').onclick=liveFree; liveUI();
+  DESK.onLiveChanged(f=>{ if(f.path===LIVE.path&&(LIVE.locked||Date.now()<LIVE.grace)) liveApply(f); });   /* hors du travail de Claude, un changement du fichier est ignoré */
+  DESK.onLiveLock(liveLock);
+}
 if(DESK){ docTitle(); DESK.ready(); initHome(); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTheme);
 new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

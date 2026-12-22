@@ -25,6 +25,11 @@ contextBridge.exposeInMainWorld('desktop', {
   downloadUpdate: () => ipcRenderer.send('update:download'),     // Windows : télécharge la mise à jour sur place ; ailleurs : ouvre la page
   installUpdate: () => ipcRenderer.send('update:install'),       // redémarre l'appli et installe (quand state === 'ready')
   onUpdate: (fn) => on('update', fn),                             // {version,current,url,notes,native,state,percent,error}
+  /* mode Claude : suivi du fichier du projet (rechargement automatique) et du fichier verrou posé pendant qu'il travaille */
+  liveWatch: (p) => ipcRenderer.invoke('live:watch', p),          // -> true|false
+  liveStop: () => ipcRenderer.send('live:stop'),
+  onLiveChanged: (fn) => on('live:changed', fn),                  // {path,name,data}
+  onLiveLock: (fn) => on('live:lock', fn),                        // true|false
   /* événements venant du menu / du système */
   onMenu: (fn) => on('menu', fn),            // 'new'|'open'|'save'|'saveAs'|'close-request'|'contact'
   onEdit: (fn) => on('edit', fn),            // 'copy'|'paste'|'selectAll' (menu Édition macOS)

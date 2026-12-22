@@ -4,6 +4,15 @@ Chaque version officielle a sa section `## X.Y.Z`. Ce texte devient la note de l
 et s'affiche dans la fenêtre « Mise à jour disponible » de l'appli. Reste court : une liste de ce qui change pour l'utilisateur.
 La page « Versions » du site (`site/versions/`) est générée depuis ce fichier : après chaque nouvelle version, lancer `npm run versions` et commiter le résultat.
 
+## 1.9.0
+
+- Nouveau : la boîte à lumière, depuis l'accueil. Écris un message, règle la boîte et vois la lumière sur le mur en direct ; l'appli crée ensuite toutes les pièces à imprimer (corps, lettres de façade, bouton, socle mural)
+- Boîte à lumière : deux spots au choix, IKEA KAPPLAKE ou kit LED Bambu Lab 001. Leurs cotes sont encore estimées : imprime d'abord les pièces d'essai, proposées au moment de valider
+- Mode lumière : dans un projet de boîte à lumière, un bouton en bas à droite l'allume, vérifie que le spot rentre et la montre en coupe
+- Polices variables (Bricolage Grotesque, Bahnschrift...) : les styles donnent enfin la vraie épaisseur, et des curseurs règlent librement la graisse, la largeur et l'inclinaison
+- Choix de la police au clavier : tape quelques lettres sur le champ pour aller droit à la bonne
+- Mode Claude : quand Claude travaille sur le projet ouvert, l'appli se met en pause et montre les modifications en direct
+
 ## 1.8.1
 
 - Texture du dessus retirée (le résultat n'était pas à la hauteur) ; les motifs des bords (cannelures, joncs, rainures) restent

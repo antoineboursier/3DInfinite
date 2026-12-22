@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier lampe à message</title>
+<meta name="claude:search" content="Atelier pour créer une lampe murale imprimée en 3D qui projette un message en lumière autour du spot IKEA KAPPLAKE. On écrit le texte, on règle la taille, on voit la lumière simulée sur le mur, puis on télécharge le projet 3DInfinite (.3di). Interface sombre indigo avec une grande scène 3D. Autres noms : générateur de lampe à ombre, lampe de projection de texte.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : la scène occupe tout, les réglages sont dans une colonne à gauche (sous la scène sur téléphone).
+   Colonne à la manière d'un outil de dessin : des sections pleine largeur qui se replient, une ligne par réglage.
+   Univers sombre unique, repris de 3DInfinite : il faut une pièce sombre pour juger une projection. */
+:root{
+  --bg:#0c0a22; --panel:#1a1545; --field:#0f0c2e; --line:rgba(168,158,255,.2); --fg:#f3f1ff; --muted:#b9b3e2;
+  --warm:#ffb066; --warm-fg:#2a1430; --select:#5ee6d8; --bad:#ff8298; --veil:rgba(26,21,69,.9);
+  --font:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 14px/1.4 var(--font);display:grid;grid-template-columns:320px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--select);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{background:var(--panel);min-height:0;display:flex;flex-direction:column}
+#scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#574db8 transparent}
+h1{font-size:18px;line-height:1.2;margin:0;padding:16px;font-weight:600}
+p{margin:0}.soft{color:var(--muted);font-size:13px}
+details,.blk{border-top:1px solid var(--line)}
+summary,.blk h2{font-size:14px;font-weight:600;line-height:20px;margin:0;padding:12px 16px}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{width:16px;height:16px;color:var(--muted);transform:rotate(-90deg);transition:transform .15s}
+details[open]>summary svg{transform:none}
+summary:hover{background:rgba(255,255,255,.05)}
+summary:focus-visible{outline-offset:-2px}
+.in{display:flex;flex-direction:column;gap:12px;padding:2px 16px 16px}
+textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{font-weight:600;font-size:17px;line-height:1.3;resize:vertical;display:block}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr) 52px;gap:10px;align-items:center}
+.f label,.l{color:var(--muted);font-size:13px;line-height:1.2}
+.f output{font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+.f input[type=range]{width:100%;margin:0;accent-color:var(--warm);height:22px}
+.f select{grid-column:2/-1}
+.c{display:flex;gap:9px;align-items:center}
+.c input{accent-color:var(--warm);width:17px;height:17px;margin:0;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 13px;min-height:38px}
+.b:hover{border-color:var(--muted)}
+.ib{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--line);background:var(--veil);border-radius:12px}
+.ib:hover{border-color:var(--select)}
+.ib[aria-pressed=true]{background:var(--warm);color:var(--warm-fg);border-color:transparent}
+.foot{border-top:1px solid var(--line);padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.main{background:var(--warm);color:var(--warm-fg);border-color:var(--warm);font-weight:600;padding:11px}
+.main:hover{border-color:var(--fg)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw[aria-pressed=true]{border-color:var(--panel);box-shadow:0 0 0 2px var(--select)}
+input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.col{display:flex;align-items:center;gap:8px;margin-right:12px}
+#pieces{list-style:none;margin:0;padding:2px 16px 16px;display:grid;gap:9px}
+#pieces li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center}
+#l-multi{padding:0 16px 16px}
+#pieces i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line)}
+#pieces span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+main{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.cubewrap{width:84px;height:84px;display:grid;place-items:center;margin-bottom:4px;cursor:grab;touch-action:none;filter:drop-shadow(0 8px 12px rgba(4,2,24,.55))}
+#cube{width:50px;height:50px;position:relative;transform-style:preserve-3d}
+#cube div{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,#463c9c,#2c2568);border:1px solid #9486ff;border-radius:6px;font-size:9px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;backface-visibility:hidden;user-select:none}
+#cube div:hover{background:var(--warm);color:var(--warm-fg)}
+.seg{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;background:var(--veil);border:1px solid var(--line);border-radius:12px;white-space:nowrap}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 13px;color:var(--muted)}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed=true]{background:var(--field);color:var(--select)}
+.wrap{position:relative}
+#wallbox{position:absolute;left:46px;top:0;width:290px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(4,2,24,.6);z-index:2}
+#wallbox .f{grid-template-columns:62px minmax(0,1fr) 42px}#walls{grid-column:2/-1}
+#b-wall[aria-expanded=true]{border-color:var(--select);color:var(--select)}
+#dims,#dims svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dims path{fill:none;stroke:#fff;stroke-width:1.5}#dims .halo{stroke:rgba(12,10,34,.65);stroke-width:4}
+#dims span{position:absolute;left:0;top:0;white-space:nowrap;background:var(--bg);border-radius:7px;padding:3px 8px;font-size:13px;font-variant-numeric:tabular-nums}
+#busy{position:absolute;inset:auto 14px 14px auto;background:var(--veil);border-radius:10px;padding:8px 13px;font-size:13px}
+#tags span{position:absolute;left:0;top:0;width:max-content;max-width:230px;text-align:center;font-size:14px;line-height:1.3;pointer-events:none;background:var(--veil);border-radius:9px;padding:6px 9px}
+#tags b{display:block;font-weight:600}
+#msg{padding:0 16px 12px}#msg:empty{display:none}
+#verdict{border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--muted)}
+#verdict b{display:block;font-size:15px;font-weight:600;color:var(--select)}
+#verdict.bad{border-color:var(--bad)}#verdict.bad b{color:var(--bad)}
+body[data-mode=lamp] [data-m]:not([data-m~=lamp]),body[data-mode=review] [data-m]:not([data-m~=review]),body[data-mode=proj] [data-m]:not([data-m~=proj]),
+body[data-spot=kapplake] [data-s=bambu],body:not(.app) .app-only,body.app .web-only{display:none!important}
+#b-close{position:absolute;inset:14px 14px auto auto;background:var(--veil)}
+@media(max-width:820px){#tags span{font-size:0;padding:3px 7px}#tags b{font-size:13px}html,body{height:auto}body{display:flex;flex-direction:column}main{height:60vh;order:-1;flex:none}#scroll{overflow:visible}.seg{top:auto;bottom:12px}#wallbox{width:250px}}
+@media(prefers-reduced-motion:reduce){summary svg{transition:none}}
+</style>
+</head>
+<body data-mode="lamp" data-spot="kapplake">
+<aside>
+  <div id="scroll">
+  <h1><span data-m="lamp">Boîte à lumière</span><span data-m="review">Vérifie ta boîte</span><span data-m="proj">Mode lumière</span></h1>
+  <div class="blk" data-m="review"><h2>Pièces à imprimer</h2><ul id="pieces"></ul><label class="c" id="l-multi"><input type="checkbox" id="multi"><span>Imprimante multicolore : lettres imprimées avec le corps</span></label></div>
+  <div class="blk" data-m="proj"><h2>Spot</h2><div class="in"><select id="spot2" aria-label="Spot"></select><div id="verdict" role="status"></div></div></div>
+  <details open data-m="lamp"><summary>Boîte<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">
+    <div class="f"><label for="spot">Spot</label><select id="spot"></select></div>
+    <p class="soft" data-s="bambu">Source large : lettres floues sur le mur. Interrupteur sur le fil, donc pas de bouton.</p>
+    <div class="f"><label for="D">Diamètre</label><input type="range" id="D" min="90" max="120" step="2" value="100" data-u=" mm"><output></output></div>
+    <div class="f"><label for="H">Hauteur</label><input type="range" id="H" min="50" max="100" step="1" value="66" data-u=" mm"><output></output></div>
+    <label class="c"><input type="checkbox" id="hang" checked><span>Socle mural</span></label>
+    <div class="row"><label class="col"><input type="color" id="colBody" value="#1f2a52">Corps</label><label class="col"><input type="color" id="colLetters" value="#f6f3ff">Lettres</label></div>
+  </div></details>
+  <details open data-m="lamp"><summary>Message<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">
+    <textarea id="lines" rows="3" spellcheck="false" aria-label="Message">TON
+MESSAGE</textarea>
+    <select id="font" aria-label="Police"></select>
+    <div class="f" id="r-wght" hidden><label for="wght">Graisse</label><input type="range" id="wght" min="100" max="900" step="1" value="800" data-u=""><output></output></div>
+    <div class="f" id="r-wdth" hidden><label for="wdth">Largeur des lettres</label><input type="range" id="wdth" min="50" max="150" step="1" value="100" data-u=" %"><output></output></div>
+  </div></details>
+  <details open data-m="lamp"><summary>Taille<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">
+    <div class="f"><label for="W">Largeur</label><input type="range" id="W" min="50" max="100" step="1" value="100" data-u=" %"><output></output></div>
+    <div class="f"><label for="h">Hauteur</label><input type="range" id="h" min="50" max="100" step="1" value="100" data-u=" %"><output></output></div>
+    <div class="f"><label for="gap">Interligne</label><input type="range" id="gap" min="8" max="50" step="1" value="17" data-u=" %"><output></output></div>
+    <label class="c"><input type="checkbox" id="justify" checked><span>Étirer chaque ligne à la même largeur</span></label>
+  </div></details>
+  <details data-m="lamp"><summary>Position et espacement<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in">
+    <div class="f"><label for="track">Entre les lettres</label><input type="range" id="track" min="-2" max="14" step="1" value="3" data-u=" mm"><output></output></div>
+    <div class="f"><label for="dx">Horizontal</label><input type="range" id="dx" min="-60" max="60" step="1" value="0" data-u=" mm"><output></output></div>
+    <div class="f"><label for="dy">Vertical</label><input type="range" id="dy" min="-60" max="60" step="1" value="0" data-u=" mm"><output></output></div>
+  </div></details>
+  </div>
+  <p class="soft" id="msg" role="status"></p>
+  <div class="foot" data-m="lamp"><button class="b main" type="button" id="b-make">Créer la boîte</button><button class="b web-only" type="button" id="b-open">Ouvrir un .3di</button><input type="file" id="openfile" accept=".3di,.json" hidden></div>
+  <div class="foot" data-m="review"><button class="b main" type="button" id="b-save"><span class="app-only">Valider et ouvrir le projet</span><span class="web-only">Télécharger la boîte (.3di)</span></button><button class="b" type="button" id="b-back">Revenir aux réglages</button><button class="b" type="button" id="b-test">Enregistrer les pièces d'essai</button></div>
+  <div class="foot web-only" data-m="proj"><button class="b" type="button" id="b-again">Nouvelle boîte</button></div>
+</aside>
+<main>
+  <canvas id="cv" aria-label="Lampe et projection simulée sur le mur"></canvas>
+  <div class="tools">
+    <div class="cubewrap" id="cubewrap" title="Glisser pour tourner la vue, cliquer une face pour s'y placer"><div id="cube"></div></div>
+    <button class="ib" type="button" id="v-home" title="Vue d'origine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6"/></svg></button>
+    <button class="ib" type="button" id="b-on" title="Allumer ou éteindre la boîte" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg></button>
+    <div class="wrap"><button class="ib" type="button" id="b-wall" title="Mur et lumière de la pièce" aria-expanded="false" aria-controls="wallbox"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 9.700h18 M3 14.300h18 M9 5v4.700 M15 9.700v4.600 M9 14.300V19"/></svg></button>
+      <div id="wallbox" hidden><div class="f"><span class="l">Mur</span><div class="row" id="walls" role="group" aria-label="Couleur du mur"></div></div>
+        <div class="f"><label for="amb">Lumière de la pièce</label><input type="range" id="amb" min="0" max="100" step="1" value="12" data-u=" %"><output></output></div></div></div>
+    <button class="ib" type="button" id="b-dim" title="Afficher les mesures" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8h19v8h-19z M6.500 8v3 M10.200 8v4 M13.900 8v3 M17.600 8v4"/></svg></button>
+    <button class="ib" type="button" id="v-cut" title="Voir en coupe" aria-pressed="false" data-m="review proj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M12 5h7v14h-7 M9 5H5v2 M5 10v4 M5 17v2h4"/></svg></button>
+  </div>
+  <div class="seg" id="seg" role="group" aria-label="Affichage" data-m="review"><button type="button" data-v="parts">Montage</button><button type="button" data-v="print">Pièces à imprimer</button><button type="button" data-v="box">Montée</button></div>
+  <button class="b app-only" type="button" id="b-close">Fermer</button>
+  <div id="busy" role="status" hidden>Calcul des pièces…</div>
+  <div id="tags" hidden></div>
+  <div id="dims" hidden><svg aria-hidden="true"><path class="halo"/><path/></svg></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script id="s-lampe">
+/*__LAMPE_JS__*/
+</script>
+<script>
+/*__LUMIERE_JS__*/
+</script>
+<script>
+/*__VARFONT_JS__*/
+</script>
+<script type="module">
+/*MAN*/
+/*__MANIFOLD_JS__*/
+/*FIN*/
+const WASM='__WASM_B64__', HB='__HB_B64__', FONT_DATA=/*__FONTS__*/{};
+const Q=new URLSearchParams(location.search), APP=Q.has('app')&&parent!==window, EN=Q.get('lang')==='en'?/*__EN__*/{}:{};
+const tr=(s)=>EN[s]||s, host=(m,x)=>parent.postMessage({lampe:1,...m},'*',x||[]);
+if(APP) document.body.classList.add('app');
+if(Q.get('lang')==='en'){ document.documentElement.lang='en'; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,(n)=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);
+  while(w.nextNode()){ const k=w.currentNode.data.trim(); if(EN[k]) w.currentNode.data=w.currentNode.data.replace(k,()=>EN[k]); } for(const a of ['aria-label','title']) document.querySelectorAll('['+a+']').forEach((e)=>e.setAttribute(a,tr(e.getAttribute(a)))); }
+const $=(i)=>document.getElementById(i), bytes=(s)=>Uint8Array.from(atob(s),(c)=>c.charCodeAt(0));
+const wasm=await Module({wasmBinary:bytes(WASM).buffer}); wasm.setup();
+const lampe=makeLampe(wasm), fonts={}, pcFonts={};   // pcFonts : nom -> identifiant des polices du PC, fournies par 3DInfinite
+for(const [n,d] of Object.entries(FONT_DATA)) fonts[n]=opentype.parse(bytes(d).buffer);
+/* dans l'appli : les polices du PC, et elles seules ; sur le web, celles de la page */
+const fillFonts=(v)=>{ const pc=Object.keys(pcFonts), all=pc.length?pc:Object.keys(fonts); $('font').replaceChildren(...all.map((n)=>new Option(n,n))); $('font').value=all.includes(v)?v:['Arial Black','Impact','Arial'].find((n)=>all.includes(n))||all[0]; };
+/* polices variables : vars[nom] = {buf, v (axes), at (valeurs en cours)} ; fonts[nom] est la police dessinée à ces valeurs */
+const VF=makeVarFont(()=>bytes(HB)), vars={}, AX=['wght','wdth'];
+const addFont=async(n,buf,style,family)=>{ const v=VF.info(buf); if(!v){ delete vars[n]; fonts[n]=opentype.parse(buf); return; }
+  const at=VF.styleAt(v,style||'ExtraBold',family); fonts[n]=await VF.open(buf,v,at); vars[n]={buf,v,at,done:JSON.stringify(at)}; };
+let axOf=null; const showAxes=(n)=>{ if(axOf===n) return; axOf=n; const q=vars[n]; for(const k of AX){ const a=q&&q.v.axes.find((x)=>x.tag===k&&x.max>x.min); $('r-'+k).hidden=!a; if(a){ $(k).min=a.min; $(k).max=a.max; $(k).value=q.at[k]; } } labels(); };
+const drawVar=async(n)=>{ showAxes(n); const q=vars[n]; if(!q) return; for(const k of AX) if(!$('r-'+k).hidden) q.at[k]=+$(k).value; const s=JSON.stringify(q.at); if(s!==q.done){ fonts[n]=await VF.open(q.buf,q.v,q.at); q.done=s; } };
+const fontWait={}, badFont=(n)=>{ delete pcFonts[n]; fillFonts(); $('msg').textContent=tr('Cette police est illisible. Choisis-en une autre.'); };
+const needFont=async(n)=>{ if(fonts[n]||!pcFonts[n]) return drawVar(n); const d=await new Promise((r)=>{ fontWait[pcFonts[n]]=r; host({t:'font',id:pcFonts[n]}); }); try{ await addFont(n,d.buf,d.style,d.family); await drawVar(n); }catch(e){ badFont(n); } };
+fillFonts('Rubik');
+
+const SPOTS=lampe.SPOTS; for(const id of ['spot','spot2']) $(id).append(...Object.entries(SPOTS).map(([k,q])=>new Option(q.name,k)));
+const GEO=['H','track','dx','dy'];
+const set=(id,v)=>{ const e=$(id); if(e.type==='checkbox') e.checked=v; else e.value=v; };
+const labels=()=>document.querySelectorAll('.f').forEach((f)=>{ const i=f.querySelector('input'); if(i) f.querySelector('output').textContent=String(i.value).replace('.',',')+i.dataset.u; });
+const spot=()=>SPOTS[$('spot').value], spotDims=()=>{ const {name,led,...q}=spot(); return q; };
+const params=()=>{ const o={lines:$('lines').value.split(/\n/),justify:$('justify').checked,hang:$('hang').checked,colBody:$('colBody').value,colLetters:$('colLetters').value,R:+$('D').value/2,spot:$('spot').value,...spotDims(),...($('multi').checked?{sep:false,jeu:0}:{})};
+  for(const k of GEO) o[k]=+$(k).value; return Object.assign(o,lampe.sizes(o,$('W').value/100,$('h').value/100,$('gap').value/100)); };
+const showSpot=()=>{ document.body.dataset.spot=$('spot2').value=$('spot').value; labels(); };
+
+/* ---------- scène ---------- */
+const cv=$('cv'), renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true}); renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1,10,30000), ctl=new THREE.OrbitControls(cam,cv);
+ctl.enableDamping=!matchMedia('(prefers-reduced-motion: reduce)').matches; ctl.maxDistance=2200; ctl.minDistance=120;
+const light=makeLumiere(THREE,renderer,{w:800,h:600,px:1.8}), wall=light.wall(9000); scene.add(wall); scene.background=new THREE.Color();
+const hemi=new THREE.HemisphereLight(0xffffff,0x9a94c0,1), key=new THREE.DirectionalLight(0xffffff,.8), bulb=new THREE.PointLight(0xffc583,2.6,170,1.2); key.position.set(-300,420,620); scene.add(hemi,key);
+const lampG=new THREE.Group(), printG=new THREE.Group(); printG.rotation.x=-Math.PI/2; scene.add(lampG,printG); lampG.add(bulb);
+const mats={wall:new THREE.MeshStandardMaterial({roughness:.62,side:THREE.DoubleSide}),body:new THREE.MeshStandardMaterial({roughness:.62,flatShading:true}),let:new THREE.MeshStandardMaterial({roughness:.5,flatShading:true}),base:new THREE.MeshStandardMaterial({roughness:.6,flatShading:true}),spot:new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:.45,flatShading:true}),led:new THREE.MeshBasicMaterial({color:0xffe2b0}),cable:new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:.45}),over:new THREE.MeshBasicMaterial({color:0xff3355,depthTest:false,transparent:true,opacity:.85})}; mats.spot.side=THREE.DoubleSide;
+const tint=(m,c)=>m.color.set(c).convertSRGBToLinear();
+const bufGeo=(q)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(q.verts,3)); g.setIndex(new THREE.BufferAttribute(q.tris,1)); return g; }, geo=(m)=>bufGeo(lampe.meshOf(m));
+/* paroi de l'aperçu : points extérieurs et intérieurs alternés, normales dirigées vers l'axe ou à l'opposé */
+const round=(g)=>{ const p=g.attributes.position.array, n=new Float32Array(p.length); for(let i=0;i<p.length;i+=3){ const s=(i/3%2?-1:1)/Math.hypot(p[i],p[i+1]); n[i]=p[i]*s; n[i+1]=p[i+1]*s; } g.setAttribute('normal',new THREE.BufferAttribute(n,3)); return g; };
+let sep=false, on=true, print=false, apart=false, coupe=false, ex=0, grp={}, press=0, L=null, occ=[], btn=null, H=66, R=50, zi=63.6, zs=60, over=null, dirty=true, mode='lamp', proj=null, wallCol='#e9e6df';
+const clearG=(g)=>{ for(const c of [...g.children]) if(c.isMesh){ g.remove(c); for(const k of [c.geometry,c.userData.full,c.userData.half]) if(k) k.dispose(); if(c.material.userData.own) c.material.dispose(); } };
+/* le spot, façade intérieure en zi, source tournée vers le mur : coque, fond, source, prise */
+function drawSpot(add,q){
+  const r=q.lampD/2, h=q.grip, f=Math.min(h,q.ledDepth)-.2, e=Math.min(1.4,r/8), put=(g,m)=>{ const k=add(g,m,false); grp.spot.push(k); return k; };
+  const solid=(m,mat)=>{ const p=m.rotate([180,0,0]).translate([0,0,zi]), full=geo(p); Object.assign(put(full,mat).userData,{full,half:geo(p.trimByPlane([-1,0,0],0))}); };
+  solid(new wasm.CrossSection([[[0,.02],[r-.8,.02],[r,.8],[r,h-.4],[r-.4,h],[r-e,h],[r-e-.4,f],[0,f]]],'NonZero').revolve(96),mats.spot);
+  const s=Math.max(2,Math.min(q.led/2,r-e-1)); solid(wasm.Manifold.cylinder(1.2,s,s,48).translate([0,0,f-.4]),mats.led);
+  const u=new THREE.BoxGeometry(9,5,Math.min(5,h-1)); u.translate(0,-r-1,zi-h/2); put(u,mats.spot);
+}
+function cable(q){ const V=(x,y,z)=>new THREE.Vector3(x,y,z), z=zi-q.grip/2;
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,-q.lampD/2-2,z),V(0,-Math.max(R-14,q.lampD/2+4),z),V(0,-(R-6),z-6),V(0,-(R-4),z-19),V(0,-(R-3.7),14),V(0,-(R-3.2),4),V(0,-R,2),V(0,-R-10,1.6),V(3,-160,1.6),V(-6,-330,1.6),V(10,-620,1.6)]),160,1.4,10); }
+/* parts : [{geo, half, role, mat}] dans le repère du mur ; half : la pièce coupée en deux, avec ses faces pleines */
+function dress(parts,q){
+  clearG(lampG); clearG(printG); occ=[]; btn=null; over=null; grp={spot:[]};
+  const add=(g,m,o)=>{ const k=new THREE.Mesh(g,m); lampG.add(k); if(o) occ.push(k); return k; };
+  for(const p of parts){ const g=p.geo, k=add(g,p.mat||mats[p.role]||mats.body,true);
+    grp[p.role]=k; k.userData.full=g; k.userData.half=p.half; if(p.role==='btn') btn=k;
+    if(mode!=='review') continue;
+    const c=new THREE.Mesh(g.clone(),k.material); printG.add(c); if(p.role==='btn') c.position.set(2*R+4,-(2*R+10),-zi); else if(p.role==='base') c.position.set(2*R+4,0,0); else{ c.rotation.x=Math.PI; c.position.set(-10,p.role==='let'&&L.p.sep?-(2*R+10):0,H); } }
+  drawSpot(add,q); grp.cable=add(cable(q),mats.cable,true); slice(); dirty=true;
+}
+const slice=()=>{ for(const k of [...occ,...grp.spot||[]]) if(k.userData.half) k.geometry=coupe?k.userData.half:k.userData.full; if(over) over.visible=coupe; };
+/* ---------- calcul ----------
+   Pendant les réglages, seul un aperçu est calculé ; la vraie pièce ne l'est qu'à « Créer la boîte ». Le calcul tourne dans un fil à part,
+   pour que les curseurs et la vue restent fluides ; s'il est refusé, il se fait dans la page. Une seule demande à la fois, la plus récente gagne. */
+let wk=null, wkRuns=0, wkCb=null;
+function startWorker(){
+  const src=document.querySelector('script[type=module]').textContent, man=src.slice(src.indexOf('/*MAN*/'),src.indexOf('/*FIN*/'));
+  const code=man+'\n'+$('s-lampe').textContent+"\nlet L=null;onmessage=async(e)=>{const d=e.data;if(d.wasm){try{const w=await Module({wasmBinary:d.wasm,locateFile:(p)=>p});w.setup();L=makeLampe(w);postMessage({ready:1});}catch(x){postMessage({ko:String(x)});}return;}let r=null,err=null;try{r=L.run(d);}catch(x){err=String(x&&x.stack||x);}const t=[];if(r)for(const p of r.parts)for(const m of [p.mesh,p.half])if(m)t.push(m.verts.buffer,m.tris.buffer);postMessage({r,err},t);};";
+  const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'}); wkRuns=0;
+  return new Promise((ok,ko)=>{ w.onerror=ko; w.onmessage=(m)=>{ if(m.data.ko) return ko(new Error(m.data.ko)); w.onmessage=(e)=>{ const f=wkCb; wkCb=null; f(e.data); }; w.onerror=(e)=>{ const f=wkCb; wkCb=null; if(f) f({r:null,err:e.message}); }; ok(w); }; w.postMessage({wasm:bytes(WASM).buffer}); setTimeout(()=>ko(new Error('délai')),8000); });
+}
+const freshWorker=async()=>{ wk=null; try{ wk=await startWorker(); }catch(e){ console.warn('calcul dans la page',e&&e.message); } };
+let wkReady=freshWorker();
+async function compute(kind){
+  await wkReady; const opt=params(), art=lampe.outline(fonts[$('font').value],opt); let d;
+  if(!wk) d={r:lampe.run({kind,art,opt})};
+  else{ d=await new Promise((r)=>{ wkCb=r; wk.postMessage({kind,art,opt}); });
+    if(++wkRuns>=80){ wk.terminate(); wkReady=freshWorker(); } }   // le moteur de volumes ne rend pas sa mémoire : on repart à neuf de temps en temps
+  if(d.err) console.error(d.err); return d.r;
+}
+function display(r){
+  L=r; H=r.p.H; R=r.p.R; zi=H-r.p.plate; zs=r.info.zs; mats.spot.color.set(0xf2f0ea); tint(mats.body,r.p.colBody); tint(mats.wall,r.p.colBody); tint(mats.let,r.p.colLetters); tint(mats.base,r.p.colLetters);
+  dress(r.parts.map((p)=>({role:p.role,geo:p.role==='wall'?round(bufGeo(p.mesh)):bufGeo(p.mesh),half:p.half&&bufGeo(p.half)})),spot());
+}
+let want=false, working=false;
+async function later(){
+  want=true; if(working) return; working=true;
+  try{ while(want){ want=false; if(mode!=='lamp') break; await needFont($('font').value); if(want) continue;
+    const r=await compute('preview'); if(mode!=='lamp') break;
+    if(r){ display(r); $('msg').textContent=''; } else{ L=null; $('msg').textContent=tr('Écris au moins une lettre.'); }
+    await new Promise(requestAnimationFrame); } }
+  catch(e){ console.error(e); } finally{ working=false; if(want&&mode==='lamp') later(); }
+}
+/* étape de validation : la vraie pièce */
+async function make(){
+  if(!L||$('b-make').disabled) return; $('b-make').disabled=true; const again=mode==='review'; $('busy').hidden=false;
+  try{ while(working||want) await new Promise((r)=>setTimeout(r,20)); if(!L) return;
+    const r=await compute('build'); if(!r) return;
+    mode='review'; display(r); if(!again) setMode('review'); pieces(r); if(r.info.bodies>1) $('msg').textContent=tr('Une partie du corps ne tient à rien. Change légèrement la taille ou la police.');
+  } finally{ $('b-make').disabled=false; $('busy').hidden=true; }
+}
+const PIECE={body:'Corps',let:'Lettres de façade',btn:'Bouton',base:'Socle mural'};
+function pieces(r){ $('pieces').replaceChildren(...r.parts.map((p)=>{ const li=document.createElement('li'), i=document.createElement('i'), s=document.createElement('span'); i.style.background=p.role==='body'||p.role==='btn'?r.p.colBody:r.p.colLetters;
+  const d=[0,1,2].map((k)=>fr(p.mesh.max[k]-p.mesh.min[k])); s.textContent=d.join(' x ')+' mm'; li.append(i,tr(PIECE[p.role]),s); return li; })); }
+const fr=(x,d=0)=>x.toFixed(d).replace('.',EN.Socle?'.':',');
+/* ---------- mesures : traits de cote du message (sur le mur) et de la boîte, tracés par-dessus la scène ---------- */
+let meas=true; const cotes=[0,1,2,3].map(()=>$('dims').appendChild(document.createElement('span')));
+function drawDims(){
+  const show=meas&&!print&&ex<.02&&!!grp.spot&&(mode==='proj'||!!L); $('dims').hidden=!show; if(!show) return;
+  /* projet : la taille du message n'est connue que si la boîte n'a pas été redimensionnée */
+  const st=mode==='proj'?proj.set:L.p, q={...lampe.DEF,...st}, known=!!st.lines&&Math.abs(q.R-R)<.5&&Math.abs(q.H-H)<.5, w=cv.clientWidth, h=cv.clientHeight, P=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(cam); return [(v.x+1)/2*w,(1-v.y)/2*h]; };
+  const n=known?q.lines.filter((s)=>s.trim()).length:0, T=n*q.h+(n-1)*q.gap, x0=q.dx-q.W/2, x1=q.dx+q.W/2, y0=q.dy-T/2, y1=q.dy+T/2, cm=(v)=>fr(v/10,1)+' cm';
+  const deep=[P(R+9,0,0),P(R+9,0,H)], seen=Math.hypot(deep[0][0]-deep[1][0],deep[0][1]-deep[1][1])>34;
+  const S=[n&&[P(x0,y1+14,1),P(x1,y1+14,1),cm(q.W)],n&&[P(x0-14,y0,1),P(x0-14,y1,1),cm(T)],[P(-R,R+9,H),P(R,R+9,H),'Ø '+fr(2*R)+(seen?'':' x '+fr(H))+' mm'],seen&&[...deep,fr(H)+' mm']]; let d='';
+  S.forEach((c,i)=>{ const e=cotes[i]; e.hidden=!c; if(!c) return; const [a,b,t]=c, l=Math.hypot(b[0]-a[0],b[1]-a[1]); if(l<12){ e.hidden=true; return; }
+    const nx=-(b[1]-a[1])/l*6, ny=(b[0]-a[0])/l*6, m=(k)=>k.map((v)=>v.toFixed(1)).join(' ');
+    d+='M'+m(a)+'L'+m(b); for(const k of [a,b]) d+='M'+m([k[0]-nx,k[1]-ny])+'L'+m([k[0]+nx,k[1]+ny]);
+    if(e.textContent!==t) e.textContent=t; e.style.transform='translate('+Math.round((a[0]+b[0])/2-e.offsetWidth/2)+'px,'+Math.round((a[1]+b[1])/2-e.offsetHeight/2)+'px)'; });
+  for(const k of $('dims').querySelectorAll('path')) k.setAttribute('d',d);
+}
+$('b-dim').onclick=()=>{ meas=!meas; $('b-dim').setAttribute('aria-pressed',meas); };
+$('b-wall').onclick=()=>{ $('wallbox').hidden=!$('wallbox').hidden; $('b-wall').setAttribute('aria-expanded',!$('wallbox').hidden); };
+
+/* ---------- affichage ---------- */
+let shown='face', fly=null;
+/* place la caméra ; en douceur si on part d'une autre vue */
+function camTo(pos,at,soft){ const f=Math.max(1,1.28/cam.aspect); pos=new THREE.Vector3(...pos).multiplyScalar(f); at=new THREE.Vector3(...at); if(soft&&ctl.enableDamping) fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:at,k:0}; else{ fly=null; cam.position.copy(pos); ctl.target.copy(at); ctl.update(); } }
+function view(k,soft){ shown=k; apart=k==='parts'; print=k==='print'; if(print||apart) coupe=false;
+  if(k==='face') camTo([0,0,690],[0,0,0],soft); else if(k==='cut') camTo([330,40,H*.42-14],[0,-4,H*.42],soft); else if(k==='parts') camTo([455,130,545],[0,-5,150],soft); else if(k==='print') camTo([110,370,400],[50,0,52]); else camTo([300,90,400],[0,0,20],soft);
+  for(const b of $('seg').children) b.setAttribute('aria-pressed',b.dataset.v===(apart?'parts':print?'print':'box')); $('v-cut').setAttribute('aria-pressed',coupe); slice(); }
+for(const b of $('seg').children) b.onclick=()=>{ coupe=false; view(b.dataset.v,true); };
+new ResizeObserver(()=>{ const b=cv.parentElement.getBoundingClientRect(), a=cam.aspect; renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.setSize(b.width,b.height,false); cam.aspect=b.width/Math.max(1,b.height); cam.updateProjectionMatrix(); if(Math.abs(a-cam.aspect)>.15) view(shown); }).observe(cv.parentElement);
+$('v-home').onclick=()=>{ coupe=false; view(mode==='review'?(apart?'parts':print?'print':'box'):'face',true); }; $('v-cut').onclick=()=>{ coupe=!coupe; view(coupe?'cut':mode==='review'?'box':'face',true); };
+/* cube d'orientation, le même que sur le plateau de 3DInfinite */
+const cube=$('cube'); for(const [n,tf,d] of [['Avant','translateZ(25px)',[0,0,1]],['Arrière','rotateY(180deg) translateZ(25px)',[0,0,-1]],['Droite','rotateY(90deg) translateZ(25px)',[1,0,0]],['Gauche','rotateY(-90deg) translateZ(25px)',[-1,0,0]],['Dessus','rotateX(90deg) translateZ(25px)',[0,1,.002]],['Dessous','rotateX(-90deg) translateZ(25px)',[0,-1,.002]]]){
+  const f=document.createElement('div'); f.style.transform=tf; f.textContent=tr(n); f.dataset.n=d; cube.append(f); }
+function turnCube(){ const e=cam.matrixWorldInverse.elements; cube.style.transform='matrix3d('+[e[0],-e[1],e[2],0,-e[4],e[5],-e[6],0,e[8],-e[9],e[10],0,0,0,0,1].map((v)=>+v.toFixed(5)).join(',')+')'; }
+{ let cd=null; const w=$('cubewrap'), o=()=>cam.position.clone().sub(ctl.target);
+  w.addEventListener('pointerdown',(e)=>{ const f=document.elementsFromPoint(e.clientX,e.clientY).find((x)=>x.dataset&&x.dataset.n); cd={x:e.clientX,y:e.clientY,face:f&&f.dataset.n}; w.setPointerCapture(e.pointerId); });
+  w.addEventListener('pointermove',(e)=>{ if(!cd) return; const dx=e.clientX-cd.x, dy=e.clientY-cd.y; if(!cd.moved&&Math.hypot(dx,dy)<3) return; cd.moved=true; cd.x=e.clientX; cd.y=e.clientY; fly=null;
+    const s=new THREE.Spherical().setFromVector3(o()); s.theta-=dx*.012; s.phi-=dy*.012; s.makeSafe(); cam.position.setFromSpherical(s).add(ctl.target); });
+  w.addEventListener('pointerup',()=>{ if(cd&&!cd.moved&&cd.face){ const d=new THREE.Vector3(...cd.face.split(',').map(Number)).setLength(o().length()).add(ctl.target); fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:d,t1:ctl.target.clone(),k:ctl.enableDamping?0:1}; } cd=null; }); }
+const toggle=()=>{ on=!on; press=1; $('b-on').setAttribute('aria-pressed',on); };
+$('b-on').onclick=toggle;
+cv.addEventListener('pointerdown',()=>{ fly=null; }); cv.addEventListener('wheel',()=>{ fly=null; },{passive:true});
+let dn=null; const ray=new THREE.Raycaster(), hit=(e)=>{ if(!btn||print) return false; const b=cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam); const h=ray.intersectObjects(occ,false)[0]; return !!h&&h.object===btn; };
+cv.addEventListener('pointerdown',(e)=>{ dn=[e.clientX,e.clientY]; }); cv.addEventListener('pointerup',(e)=>{ if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<5&&hit(e)) toggle(); dn=null; });
+cv.addEventListener('pointermove',(e)=>{ if(!e.buttons) cv.style.cursor=hit(e)?'pointer':'grab'; });
+const TAGS=[['base','Socle','vissé ou collé au mur',()=>[0,-58,4]],['spot','Spot','lumière vers le mur',()=>[0,34,H+32]],['btn','Bouton','transmet ton doigt au spot',()=>[0,-34,H+90]],['body','Corps','se clipse sur le socle',()=>[0,62,H/2+190]],['let','Lettres','à coller dans la façade',()=>[0,-62,H+245]]].map(([r,n,t,at])=>{ const e=document.createElement('span'), b=document.createElement('b'); b.textContent=tr(n); e.append(b,tr(t)); $('tags').append(e); return {r,e,at}; });
+function tags(v){ $('tags').hidden=!v; if(!v) return; const w=cv.clientWidth, h=cv.clientHeight;
+  for(const q of TAGS){ q.e.hidden=!(q.r==='spot'||grp[q.r])||(q.r==='let'&&!sep); const p=new THREE.Vector3(...q.at()).project(cam); q.e.style.transform='translate('+Math.round((p.x+1)/2*w-q.e.offsetWidth/2)+'px,'+Math.round((1-p.y)/2*h-24)+'px)'; } }
+function frame(){
+  requestAnimationFrame(frame);
+  if(fly){ fly.k=Math.min(1,fly.k+.06); const e=1-Math.pow(1-fly.k,3), a=fly.p0.clone().sub(fly.t0), b=fly.p1.clone().sub(fly.t1), d=a.length()+(b.length()-a.length())*e;
+    ctl.target.lerpVectors(fly.t0,fly.t1,e); cam.position.copy(a.lerp(b,e).setLength(d)).add(ctl.target); if(fly.k===1) fly=null; }
+  /* boîte éteinte : on rallume la pièce, sinon on ne voit plus rien */
+  const amb=print?1:!on?.9:apart?.75:Math.max(coupe?.5:0,+$('amb').value/100), lit=on&&!print&&!apart;
+  if(dirty&&occ.length){ light.bake(occ.map((k)=>({geometry:k.userData.full||k.geometry})),{zs,size:spot().led}); dirty=false; }
+  lampG.visible=wall.visible=!print; printG.visible=print;
+  light.set({color:wallCol,amb,on:lit?1:0,zs,off:0});
+  hemi.intensity=.1+amb*1.3; key.intensity=amb*1.1; bulb.intensity=lit?2.6:0; bulb.position.set(0,0,zs-4);
+  mats.let.emissive.set(lit?0xff8a26:0); mats.let.emissiveIntensity=.5; mats.led.color.set(on?0xffe9c4:0x777266);
+  press*=.86; if(btn) btn.position.z=-1.1*Math.min(1,press*1.4);
+  /* vue éclatée : les pièces s'écartent dans l'ordre du montage, le mur à gauche */
+  ex+=((apart?1:0)-ex)*(ctl.enableDamping?.14:1); if(Math.abs(ex)<.002) ex=0;
+  sep=!!grp.let&&(mode==='proj'?!!proj.off:!!L&&L.p.sep); const far={body:190,let:sep?245:190,btn:92,base:0}; for(const r in far) if(grp[r]) grp[r].position.z=far[r]*ex+(r==='btn'&&!ex?btn.position.z:0);
+  for(const m of grp.spot||[]) m.position.z=38*ex; if(grp.cable) grp.cable.visible=ex<.02;
+  tags(ex>.9&&apart);
+  scene.background.set(print||coupe?'#241d5c':'#0c0a22').convertSRGBToLinear();
+  ctl.update(); renderer.render(scene,cam); turnCube(); drawDims();
+}
+
+/* ---------- commandes ---------- */
+for(const id of [...GEO,'W','h','gap','D','lines','justify','hang','colBody','colLetters']) $(id).addEventListener('input',()=>{ labels(); later(); });
+$('font').addEventListener('change',later);
+for(const k of AX) $(k).addEventListener('input',()=>{ labels(); later(); });
+const refit=()=>{ mode==='proj'?showProj():later(); };
+for(const id of ['spot','spot2']) $(id).addEventListener('change',()=>{ $('spot').value=$(id).value; showSpot(); refit(); });
+$('amb').addEventListener('input',labels);
+for(const [n,c] of [['Blanc','#e9e6df'],['Rose','#d84a78'],['Bleu gris','#6f8fae'],['Vert sauge','#8fa58a'],['Gris foncé','#4b4a52']]){ const b=document.createElement('button'); b.type='button'; b.className='sw'; b.style.background=c; b.title=tr(n); b.setAttribute('aria-label',tr('Mur')+' '+tr(n).toLowerCase()); b.setAttribute('aria-pressed',c===wallCol);
+  b.onclick=()=>{ wallCol=c; for(const x of $('walls').children) x.setAttribute('aria-pressed',x===b); }; $('walls').append(b); }
+
+/* ---------- fichiers ---------- */
+const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
+async function save(name,doc){
+  if(APP){ host({t:'save',name,doc}); return; }
+  const txt=JSON.stringify(doc), say=(t)=>{ $('msg').textContent=t; };
+  if(dl){ say('Préparation du fichier…'); const d=await dl; if(!d) return say('Le téléchargement est indisponible dans cette vue.');
+    for(const ext of ['.3di','.json']) try{ await d.save({filename:name+ext,data:new Blob([txt],{type:'application/json'})}); return say(name+ext+' enregistré. Ouvre-le avec 3DInfinite.'); }catch(e){ if(e&&e.code==='declined') return say('Téléchargement annulé.'); }
+    return say("Le fichier n'a pas pu être enregistré. Réessaie depuis un navigateur sur ordinateur."); }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt])); a.download=name+'.3di'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); say(name+'.3di téléchargé. Ouvre-le avec 3DInfinite.');
+}
+const lampDoc=()=>{ const d=L.doc; d.objs[0].lampe.set.font=$('font').value; const q=vars[$('font').value]; if(q) d.objs[0].lampe.set.vx={...q.at}; return d; };
+const lampName=()=>'Lampe '+(L.p.lines.join(' ').replace(/[^\p{L}\p{N} -]/gu,'').replace(/\s+/g,' ').trim()||'message');
+$('b-make').onclick=make; $('multi').onchange=make; $('b-back').onclick=()=>setMode('lamp');
+$('b-save').onclick=()=>{ if(APP) host({t:'add',name:lampName(),doc:lampDoc()}); else save(lampName(),lampDoc()); };
+$('b-test').onclick=()=>save('Lampe - essai du logement',L.test);
+/* ---------- mode lumière : la boîte du projet, telle qu'elle est ---------- */
+const V=THREE.Vector3, NAMES={'Corps de lampe':'body','Lettres de façade':'let','Bouton':'btn','Socle mural':'base'};
+function openDoc(d){
+  if(d.app!=='3DInfinite') throw new Error('format');
+  loadParts(d.objs.filter((o)=>!o.hole).map((o)=>{ const b=d.bases[o.base], v=new Float32Array(bytes(b.v).buffer), m=new THREE.Matrix4().compose(new V(...o.pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...o.rot.map((x)=>x*Math.PI/180))),new V(...o.size.map((s,k)=>s/b.s[k])));
+    new THREE.BufferAttribute(v,3).applyMatrix4(m); return {verts:v,tris:new Uint32Array(bytes(b.t).buffer),name:o.name,color:o.color,tag:o.lampe||(d.lampe&&NAMES[o.name]?{role:NAMES[o.name],set:o.name==='Corps de lampe'?d.lampe:undefined}:null)}; }));
+}
+/* parts : [{verts, tris, name, color, tag}] posées sur le plateau de 3DInfinite */
+function loadParts(parts){
+  if(!parts.length) throw new Error('vide');
+  const list=parts.map((q)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(q.verts,3)); g.setIndex(new THREE.BufferAttribute(q.tris,1)); g.computeBoundingBox(); return {g,bb:g.boundingBox,color:q.color,role:q.tag&&q.tag.role,name:q.name,set:q.tag&&q.tag.set,off:q.tag&&q.tag.off}; });
+  if(!list.some((q)=>q.role==='body')&&list.some((q)=>q.name==='Corps de lampe')) for(const q of list) q.role=q.role||NAMES[q.name];
+  const body=list.find((q)=>q.role==='body'); if(!body) throw new Error('lampe');
+  /* le bouton et le socle, posés à côté sur le plateau, sont remis à leur place ; les autres pièces ne comptent que si elles sont dans la boîte */
+  const use=[body,...['let','btn','base'].map((r)=>list.find((q)=>q.role===r)).filter(Boolean),...list.filter((q)=>!q.role&&body.bb.containsPoint(q.bb.getCenter(new V())))];
+  /* corps fusionné avec d'autres pièces : l'axe et le mur restent ceux de la boîte d'origine */
+  const at=parts[list.indexOf(body)].tag, box=at&&at.box?new THREE.Box3(new V(...at.box.min),new V(...at.box.max)):body.bb;
+  proj={use,body,box,off:(use.find((q)=>q.role==='let')||{}).off,set:body.set||{},fit:{ok:true}}; if(SPOTS[proj.set.spot]) $('spot').value=proj.set.spot; showSpot(); setMode('proj');
+}
+const manOf=(g)=>{ try{ const m=new wasm.Mesh({numProp:3,vertProperties:g.attributes.position.array.slice(),triVerts:g.index.array.slice()}); m.merge(); const x=new wasm.Manifold(m); return x.isEmpty()?null:x; }catch(e){ return null; } };
+function showProj(){
+  if(mode!=='proj'||!proj) return;
+  const {use,box,set:st}=proj, c=box.getCenter(new V()), top=box.max.z, q=spot(), M=new THREE.Matrix4().makeRotationX(Math.PI).setPosition(-c.x,c.y,top);
+  H=top-box.min.z; R=(box.max.x-box.min.x)/2;
+  const flat=proj.body.g.clone().applyMatrix4(M); zi=seat(flat,((st.lampD||35)/2-.5)*R/(st.R||50))??H-2.4; zs=zi-q.ledDepth;
+  const out=use.map((p)=>{ const g=p.role==='body'?flat:p.g.clone(), k=p.bb.getCenter(new V());
+    if(p.role==='let'&&p.off){ const f=R/(st.R||50); g.translate(c.x+p.off[0]*f-k.x,c.y+p.off[1]*f-k.y,box.min.z-p.bb.min.z); g.applyMatrix4(M); }   // lettres posées à part sur le plateau : remises dans la façade
+    else if(p.role==='btn') g.translate(-k.x,-k.y,zi-p.bb.min.z); else if(p.role==='base') g.translate(-k.x,-k.y+.05,-p.bb.min.z); else if(p.role!=='body') g.applyMatrix4(M);
+    const man=manOf(g), half=man&&geo(man.trimByPlane([-1,0,0],0)); if(p.role==='let'){ tint(mats.let,p.color); return {geo:g,half,man,role:'let'}; }
+    const m=new THREE.MeshStandardMaterial({roughness:.6,flatShading:true}); m.userData.own=1; tint(m,p.color); return {geo:g,half,man,role:p.role||'x',mat:m}; });
+  const t=fitTest(out.filter((p)=>p.role!=='let'&&p.role!=='btn'),q); proj.fit=t; mats.spot.color.set(t.ok?0xf2f0ea:0xff8298);
+  dress(out,q); if(t.hit){ over=new THREE.Mesh(geo(t.hit),mats.over); over.renderOrder=5; lampG.add(over); slice(); }
+  const b=document.createElement('b'); b.textContent=tr(t.ok?'Le spot rentre':'Le spot ne va pas dans cette boîte'); $('verdict').replaceChildren(b,t.text); $('verdict').className=t.ok?'':'bad';
+}
+/* hauteur de la face intérieure de la façade, contre laquelle le spot s'appuie : on la cherche depuis le mur, tout autour de l'axe */
+function seat(g,r){ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})), ray=new THREE.Raycaster(), z=[];
+  for(let i=0;i<24;i++){ const a=(i+.37)/24*Math.PI*2; ray.set(new V(r*Math.cos(a),r*Math.sin(a),-5),new V(0,0,1)); const h=ray.intersectObject(m)[0]; if(h) z.push(h.point.z); }
+  return z.length>12?z.sort((a,b)=>a-b)[z.length>>1]:null; }
+/* le spot, à ses vraies dimensions, est posé au fond de la boîte : touche-t-il de la matière, et de combien est-il tenu ? */
+function fitTest(parts,q){
+  const say=(ok,k,x,hit)=>({ok,text:tr(k).replace('{0}',x),hit}), r=q.lampD/2, h=q.grip, body=parts.find((p)=>p.role==='body').man, mm=(x)=>fr(x,1)+' mm';
+  if(!body) return say(false,'Vérification impossible : le corps de la boîte n\'est pas un volume fermé.');
+  const all=wasm.Manifold.union(parts.map((p)=>p.man).filter(Boolean)), disk=(ra,z0,z1)=>wasm.Manifold.cylinder(z1-z0,ra,ra,96).translate([0,0,z0]), hits=(ra,z0,z1)=>all.intersect(disk(ra,z0,z1));
+  if(zi-h<0) return say(false,'La boîte n\'est pas assez haute : il manque {0}.',mm(h-zi));
+  const bad=hits(r-.02,zi-h+.02,zi-.05), hit=bad.volume()>.8?bad:null;
+  let a=r*.4, b=R+5; for(let i=0;i<9;i++){ const m=(a+b)/2; if(hits(m,zi-Math.min(3,h/2),zi-.5).volume()>.3) b=m; else a=m; }
+  const free=(a-r)*2;
+  if(hit) return free<-.1?say(false,'Il est trop large : il manque {0} de diamètre.',mm(-free),hit):say(false,'Il touche la matière en épaisseur. Regarde la vue en coupe.','',hit);
+  if(free>2) return say(false,'Il flotte : {0} de vide autour de lui, rien ne le tient.',mm(free));
+  return say(true,'Il reste {0} de jeu sur le diamètre.',mm(Math.max(0,free)));
+}
+function setMode(m){
+  mode=m; document.body.dataset.mode=m; $('msg').textContent=''; coupe=false;
+  view(m==='review'?'parts':'face',m==='review'); if(m==='proj') showProj(); else if(m==='lamp') later();
+}
+$('b-open').onclick=()=>$('openfile').click();
+$('openfile').onchange=async(e)=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ openDoc(JSON.parse(await f.text())); }catch(x){ console.error(x); $('msg').textContent=x.message==='lampe'?"Ce projet ne contient pas de boîte à lumière.":"Ce fichier n'est pas un projet 3DInfinite lisible."; } };
+
+$('b-again').onclick=()=>{ showSpot(); setMode('lamp'); };
+showSpot(); view('face'); frame();
+if(APP){
+  $('b-close').onclick=()=>host({t:'close'}); addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ e.preventDefault(); host({t:'close'}); } });
+  addEventListener('message',(e)=>{ const d=e.data; if(e.source!==parent||!d||!d.lampe) return;
+    if(d.t==='font'){ const f=fontWait[d.id]; delete fontWait[d.id]; if(f) f(d); }
+    else if(d.t==='say') $('msg').textContent=d.text;
+    else if(d.t==='init'){ for(const f of d.fonts) if(!fonts[f.name]) pcFonts[f.name]=f.id; fillFonts();
+      if(!d.parts.length) return setMode('lamp'); try{ loadParts(d.parts); }catch(x){ console.error(x); setMode('lamp'); } } });
+  host({t:'ready'});
+} else later();
+</script>
+<!--__HOT__-->
+</body>
+</html>

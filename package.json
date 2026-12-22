@@ -1,7 +1,7 @@
 {
   "name": "3dinfinite",
   "productName": "3DInfinite",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "3DInfinite : modélisation 3D simple pour l'impression 3D",
   "homepage": "https://github.com/antoineboursier/3DInfinite",
   "repository": {
@@ -22,11 +22,18 @@
     "versions": "node tools/make-versions.mjs"
   },
   "devDependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/archivo-black": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/inter": "^5.3.0",
+    "@fontsource/league-spartan": "^5.3.1",
     "@fontsource/outfit": "^5.3.0",
+    "@fontsource/rubik": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.3.0",
     "electron-builder": "^26.18.0",
+    "harfbuzzjs": "^1.6.4",
     "manifold-3d": "^3.5.4",
     "opentype.js": "^1.3.4",
     "three": "^0.128.0"

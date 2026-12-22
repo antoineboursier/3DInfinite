@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assemble } from '../src/lampe/build.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nm = (...p) => join(root, 'node_modules', ...p);
 const rd = (p, enc = 'utf8') => readFileSync(p, enc);
@@ -15,6 +16,7 @@ const sub = (a, b, what) => { need(a, what); src = src.replace(a, () => b); };
 mkdirSync(join(root, 'app/vendor'), { recursive: true });
 copyFileSync(nm('three/build/three.min.js'), join(root, 'app/vendor/three.min.js'));
 copyFileSync(nm('three/examples/js/loaders/SVGLoader.js'), join(root, 'app/vendor/SVGLoader.js'));
+copyFileSync(nm('three/examples/js/controls/OrbitControls.js'), join(root, 'app/vendor/OrbitControls.js'));   // module Lumière
 copyFileSync(nm('opentype.js/dist/opentype.min.js'), join(root, 'app/vendor/opentype.min.js'));
 sub('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'vendor/three.min.js', 'three');
 sub('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js', 'vendor/SVGLoader.js', 'SVGLoader');
@@ -38,8 +40,11 @@ const font = readFileSync(nm('@fontsource/inter/files/inter-latin-700-normal.wof
 sub('/*__MANIFOLD_JS__*/', man, 'manifold');
 sub('__WASM_B64__', wasm, 'wasm');
 sub('__FONT_B64__', font, 'font');
+sub('__HB_B64__', readFileSync(nm('harfbuzzjs/dist/harfbuzz-subset.wasm')).toString('base64'), 'harfbuzz');   // polices variables
+sub('/*__VARFONT_JS__*/', rd(join(root, 'src/varfont.js')), 'varfont');
 sub('/*__GEOM_JS__*/', rd(join(root, 'src/geom.js')), 'geom');
 
 writeFileSync(join(root, 'app/index.html'),
   '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + src + '</body></html>');
+writeFileSync(join(root, 'app/lampe.html'), assemble({ app: true }));   // module Lumière, ouvert dans un cadre par l'appli
 console.log('app/index.html', (src.length / 1e6).toFixed(2), 'Mo');

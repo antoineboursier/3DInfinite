@@ -18,3 +18,5 @@
 /src/*
 !/src/app.html
 !/src/geom.js
+!/src/varfont.js
+!/src/lampe
